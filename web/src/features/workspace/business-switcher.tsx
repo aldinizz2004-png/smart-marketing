@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, Plus, Store } from 'lucide-react'
+import { Check, ChevronsUpDown, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -42,9 +42,10 @@ export function BusinessSwitcher({ compact = false }: { compact?: boolean }) {
         }
       >
         <span
-          className={`grid shrink-0 place-items-center rounded-xl bg-linear-to-br from-sun-400 to-coral-400 text-white ${compact ? 'size-6 rounded-lg' : 'size-9'}`}
+          className={`grid shrink-0 place-items-center rounded-xl bg-[var(--shop)] font-display font-bold text-[var(--shop-ink)] ${compact ? 'size-6 rounded-lg text-xs' : 'size-9'}`}
+          aria-hidden
         >
-          <Store className={compact ? 'size-3.5' : 'size-5'} aria-hidden />
+          {(business.name ?? '').trim().charAt(0)}
         </span>
         <span className="min-w-0 flex-1">
           {!compact && <span className="block text-xs text-muted">{t('workspace.current')}</span>}
