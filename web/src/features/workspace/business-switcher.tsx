@@ -1,10 +1,10 @@
-import { Check, ChevronsUpDown, Plus } from 'lucide-react'
+﻿import { Check, ChevronsUpDown, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { can } from '@/auth/roles'
 import { useSession } from '@/auth/use-session'
-import { shopInitial } from './shop-color'
+import { shopInitial } from './shop-identity'
 import { useWorkspace } from './workspace-context'
 
 export function BusinessSwitcher({ compact = false }: { compact?: boolean }) {
