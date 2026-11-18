@@ -20,7 +20,7 @@ import { MediaImage } from '@/features/media/media-image'
 import { usePlatformName } from '@/features/platforms/api'
 import { useWorkspace } from '@/features/workspace/workspace-context'
 import { cn } from '@/lib/cn'
-import { formatDateTime, formatRelative } from '@/lib/format'
+import { formatDate, formatDateTime, formatRelative } from '@/lib/format'
 
 export function ContentListPage() {
   const { t } = useTranslation()
@@ -121,28 +121,37 @@ function PostsTab() {
   )
 }
 
+// Drawn the way the post will look in the feed: the shop's name on top, the picture, then the caption.
 function PostCard({ item }: { item: ContentItem }) {
   const { t, i18n } = useTranslation()
+  const { business } = useWorkspace()
   const platformName = usePlatformName()
   const revision = item.latestRevision
   const firstAsset = revision?.assets?.[0]
+  const body = revision?.body?.trim()
   return (
     <li>
-      <Link to={`/content/${item.id}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <Link to={`/content/${item.id}`} className="flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface hover:border-brand-500/50">
+        <div className="flex items-center gap-2.5 px-4 py-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--shop)] font-display text-sm font-bold text-[var(--shop-ink)]" aria-hidden>
+            {(business.name ?? '').trim().charAt(0)}
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-sm font-semibold">{business.name}</span>
+            <span className="block text-xs text-muted">{platformName(item.platformCode)}، {enumLabel(t, 'contentType', item.contentType)}</span>
+          </span>
+          <StatusBadge status={item.status} />
+        </div>
         {firstAsset ? (
-          <MediaImage contentUrl={firstAsset.contentUrl} mimeType={firstAsset.mimeType} alt={t('content.postImage')} className="aspect-video w-full" />
+          <MediaImage contentUrl={firstAsset.contentUrl} mimeType={firstAsset.mimeType} alt={t('content.postImage')} className="aspect-square w-full" />
         ) : (
-          <div className="grid aspect-video place-items-center bg-linear-to-br from-brand-100 via-sun-300/20 to-grape-400/20 dark:from-brand-900 dark:via-brand-800 dark:to-grape-500/20">
-            <Sparkles className="size-8 text-brand-500" aria-hidden />
+          <div className="grid aspect-square place-items-center bg-[var(--shop)] p-8 text-center text-[var(--shop-ink)]">
+            <p dir="auto" className="line-clamp-6 font-display text-xl leading-relaxed font-bold [overflow-wrap:anywhere]">{body || t('content.noText')}</p>
           </div>
         )}
-        <div className="flex flex-1 flex-col gap-3 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">{platformName(item.platformCode)} · {enumLabel(t, 'contentType', item.contentType)}</span>
-            <StatusBadge status={item.status} />
-          </div>
-          <p className="line-clamp-3 flex-1 text-sm text-muted [overflow-wrap:anywhere]" dir="auto">{revision?.body || t('content.noText')}</p>
-          <p className="text-xs text-muted">
+        <div className="flex flex-1 flex-col gap-2 px-4 py-3">
+          {firstAsset && <p className="line-clamp-2 flex-1 text-sm [overflow-wrap:anywhere]" dir="auto">{body || t('content.noText')}</p>}
+          <p className="mt-auto text-xs text-muted">
             {item.plannedPublishAt ? t('content.plannedFor', { time: formatDateTime(item.plannedPublishAt, i18n.language) }) : formatRelative(item.createdAt, i18n.language)}
           </p>
         </div>
@@ -184,8 +193,11 @@ function ScheduleTab() {
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {sorted.map((job) => (
             <li key={job.id} className="flex flex-wrap items-center gap-3 p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300">
-                <CalendarClock className="size-5" aria-hidden />
+              <span className="flex w-16 shrink-0 flex-col items-center rounded-xl bg-surface-2 py-1.5">
+                <span className="text-[11px] text-muted">{formatDate(job.scheduledAt, i18n.language, { weekday: 'short', timeZone: business.timeZoneId ?? undefined })}</span>
+                <span dir="ltr" className="text-sm font-bold">
+                  {formatDate(job.scheduledAt, i18n.language, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: business.timeZoneId ?? undefined })}
+                </span>
               </span>
               <div className="min-w-0 flex-1">
                 <Link to={`/content/${job.contentItemId}`} className="font-semibold hover:underline">{platformName(job.platformCode)}</Link>
