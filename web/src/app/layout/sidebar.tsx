@@ -9,7 +9,7 @@ import { navItems } from './nav-items'
 export function Sidebar() {
   const { t } = useTranslation()
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-line bg-surface p-5 md:flex">
+    <aside className="night sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto p-5 md:flex">
       <Brand />
       <div className="mt-6">
         <BusinessSwitcher />
@@ -23,9 +23,7 @@ export function Sidebar() {
             className={({ isActive }) =>
               cn(
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition-colors',
-                isActive
-                  ? 'bg-linear-to-br from-brand-600 to-brand-500 text-white shadow-md shadow-brand-600/25'
-                  : 'text-muted hover:bg-surface-2 hover:text-ink',
+                isActive ? 'bg-sun-400 font-semibold text-night' : 'text-muted hover:bg-surface-2 hover:text-ink',
               )
             }
           >
@@ -34,7 +32,9 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <ApiStatus />
+      <div className="mt-4 rounded-2xl border border-line bg-surface p-3">
+        <ApiStatus />
+      </div>
     </aside>
   )
 }
