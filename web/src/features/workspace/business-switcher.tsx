@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { can } from '@/auth/roles'
 import { useSession } from '@/auth/use-session'
+import { shopInitial } from './shop-color'
 import { useWorkspace } from './workspace-context'
 
 export function BusinessSwitcher({ compact = false }: { compact?: boolean }) {
@@ -45,7 +46,7 @@ export function BusinessSwitcher({ compact = false }: { compact?: boolean }) {
           className={`grid shrink-0 place-items-center rounded-xl bg-[var(--shop)] font-display font-bold text-[var(--shop-ink)] ${compact ? 'size-6 rounded-lg text-xs' : 'size-9'}`}
           aria-hidden
         >
-          {(business.name ?? '').trim().charAt(0)}
+          {shopInitial(business.name)}
         </span>
         <span className="min-w-0 flex-1">
           {!compact && <span className="block text-xs text-muted">{t('workspace.current')}</span>}

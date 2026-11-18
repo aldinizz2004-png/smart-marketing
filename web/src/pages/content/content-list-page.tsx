@@ -18,6 +18,7 @@ import { contentStatuses, useCancelJob, useContentItems, usePublicationJobs, typ
 import { enumLabel } from '@/features/content/labels'
 import { MediaImage } from '@/features/media/media-image'
 import { usePlatformName } from '@/features/platforms/api'
+import { shopInitial } from '@/features/workspace/shop-color'
 import { useWorkspace } from '@/features/workspace/workspace-context'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDateTime, formatRelative } from '@/lib/format'
@@ -134,7 +135,7 @@ function PostCard({ item }: { item: ContentItem }) {
       <Link to={`/content/${item.id}`} className="flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface hover:border-brand-500/50">
         <div className="flex items-center gap-2.5 px-4 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--shop)] font-display text-sm font-bold text-[var(--shop-ink)]" aria-hidden>
-            {(business.name ?? '').trim().charAt(0)}
+            {shopInitial(business.name)}
           </span>
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-semibold">{business.name}</span>
