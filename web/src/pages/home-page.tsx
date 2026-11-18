@@ -19,21 +19,33 @@ import { cn } from '@/lib/cn'
 import { formatDate, formatNumber, formatPercent } from '@/lib/format'
 
 export function HomePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const session = useSession()
-  const { business } = useWorkspace()
+  const { business, businessId } = useWorkspace()
+  const week = useWeekPerformance(businessId)
+  const counts = useAttentionCounts(businessId)
   const firstName = (session.user.fullName ?? '').trim().split(/\s+/)[0]
+  const reach = week.data?.totals?.reach ?? 0
+  const waiting = counts.data ? counts.data.conversationsWaiting + counts.data.commentsToAnswer : 0
+
+  const headline = week.isPending
+    ? '…'
+    : reach > 0
+      ? t('home.headline.reach', { business: business.name, reach: formatNumber(reach, i18n.language) })
+      : t('home.headline.start')
+  const followUp = counts.isPending ? '' : waiting > 0 ? t('home.headline.waiting', { count: waiting }) : t('home.headline.clear')
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-semibold text-sun-700 dark:text-sun-400">{business.name}</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{firstName ? t('home.greetingName', { name: firstName }) : t('home.greeting')}</h1>
-          <p className="mt-2 max-w-xl text-muted">{t('home.intro')}</p>
+      <section className="flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0 max-w-3xl">
+          <p className="text-muted">{firstName ? t('home.hello', { name: firstName }) : t('home.greeting')}</p>
+          <h1 className="mt-2 text-3xl leading-snug font-bold md:text-[2.6rem] md:leading-[1.35]">
+            {headline} {followUp}
+          </h1>
         </div>
-        <Link to="/content/new" className={buttonVariants({ size: 'lg' })}>
-          <Sparkles className="text-sun-400" aria-hidden />
+        <Link to="/content/new" className={buttonVariants({ variant: 'sun', size: 'lg' })}>
+          <Sparkles aria-hidden />
           {t('actions.createPost')}
         </Link>
       </section>
@@ -41,14 +53,14 @@ export function HomePage() {
       <SetupChecklist />
       <KpiRow />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <AiSuggestion />
         <AttentionList />
-        <CommentMix />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-3">
         <UpcomingPosts />
+        <CommentMix />
         <LatestReport />
       </div>
     </div>
@@ -100,17 +112,25 @@ function KpiRow() {
   ]
 
   return (
-    <section aria-label={t('home.week.title')} className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-      {cards.map((card) => (
-        <Card key={card.key} className="flex flex-col gap-2 p-5">
+    <section aria-label={t('home.week.title')} className="grid grid-cols-2 overflow-hidden rounded-[20px] border border-line bg-surface xl:grid-cols-4">
+      {cards.map((card, index) => (
+        <div
+          key={card.key}
+          className={cn(
+            'flex flex-col gap-1.5 border-line px-5 py-4',
+            index % 2 === 1 && 'border-s',
+            index >= 2 && 'border-t xl:border-t-0',
+            index === 2 && 'xl:border-s',
+          )}
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-muted">{t(`home.kpi.${card.key}`)}</span>
             {card.delta}
           </div>
-          <span dir="ltr" className="text-end text-3xl font-bold tracking-tight rtl:text-right">{pending && card.key !== 'messages' ? '…' : card.value}</span>
-          <span className="text-xs text-muted">{card.key === 'messages' ? t('home.kpi.messagesHint') : t('home.kpi.vsLastWeek')}</span>
-        </Card>
+          <span dir="ltr" className="text-2xl font-bold tabular-nums rtl:text-right md:text-[1.75rem]">{pending && card.key !== 'messages' ? '…' : card.value}</span>
+        </div>
       ))}
+      <p className="col-span-full border-t border-line bg-surface-2/50 px-5 py-2 text-xs text-muted">{t('home.kpi.vsLastWeek')}</p>
     </section>
   )
 }
@@ -124,8 +144,8 @@ function AiSuggestion() {
   const text = payload.captionIdea ?? item?.rationale
 
   return (
-    <section className="night relative flex min-h-64 flex-col gap-3 overflow-hidden rounded-3xl p-6 dark:border dark:border-night-line">
-      <BrandMark className="pointer-events-none absolute -bottom-10 -end-10 size-44 opacity-15" />
+    <section className="night relative flex min-h-72 flex-col gap-3 overflow-hidden rounded-[28px] p-7 md:p-8 dark:border dark:border-night-line">
+      <BrandMark className="pointer-events-none absolute -bottom-14 -end-14 size-64 opacity-15" />
       <p className="flex items-center gap-2 text-sm font-semibold text-sun-400">
         <Sparkles className="size-4" aria-hidden />
         {t('home.ai.title')}
@@ -133,7 +153,7 @@ function AiSuggestion() {
       {item && text ? (
         <>
           {item.actionType && <p className="text-xs text-muted">{t(`insights.recommendations.actions.${item.actionType}`)}</p>}
-          <p dir="auto" className="relative line-clamp-4 text-lg leading-relaxed font-semibold">{text}</p>
+          <p dir="auto" className="relative line-clamp-4 max-w-2xl font-display text-xl leading-relaxed font-semibold md:text-2xl md:leading-relaxed">{text}</p>
           {item.confidence != null && <p className="text-xs text-muted">{t('home.ai.confidence', { value: formatPercent(item.confidence, i18n.language, 0) })}</p>}
           <Link to="/insights?tab=recommendations" className={cn(buttonVariants({ variant: 'sun' }), 'relative mt-auto self-start')}>
             {t('home.ai.open')}
@@ -283,9 +303,9 @@ function LatestReport() {
   const report = useLatestReport(businessId)
   const data = report.data
   return (
-    <Card className="flex flex-col gap-3 border-sun-400/40 bg-sun-300/10 p-5">
+    <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sun-400 text-night">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-brand-700 dark:text-brand-300">
           <FileText className="size-5" aria-hidden />
         </span>
         <h2 className="text-lg font-bold">{t('home.reportCard.title')}</h2>
@@ -293,7 +313,7 @@ function LatestReport() {
       {data ? (
         <>
           <p className="text-sm text-muted">{t('home.report', { date: formatDate(data.periodEnd, i18n.language, { day: 'numeric', month: 'long' }) })}</p>
-          <p dir="auto" className="text-lg leading-relaxed font-semibold">{data.headline}</p>
+          <p dir="auto" className="leading-relaxed font-semibold">{data.headline}</p>
           <Link to={`/reports/${data.id}`} className={cn(buttonVariants({ variant: 'secondary' }), 'mt-auto self-start')}>
             {t('home.reportCard.open')}
           </Link>

@@ -69,8 +69,7 @@
       "engagement": "Engagement rate",
       "posts": "Posts published",
       "messages": "Messages and comments",
-      "vsLastWeek": "Last 7 days against the week before",
-      "messagesHint": "Waiting for your reply"
+      "vsLastWeek": "Numbers for the last 7 days; changes compare with the week before."
     },
     "ai": {
       "title": "AI suggestion",
@@ -94,6 +93,13 @@
       "open": "Open the report",
       "none": "No report yet.",
       "create": "Create a report"
+    },
+    "hello": "Welcome, {{name}}",
+    "headline": {
+      "reach": "This week {{business}} reached {{reach}} people,",
+      "start": "Nothing has been posted this week yet,",
+      "clear": "and every customer has an answer.",
+      "waiting": "and {{count}} waiting for your reply."
     }
   },
   "pages": {

@@ -38,7 +38,7 @@ describe('login page', () => {
     await userEvent.type(screen.getByLabelText('كلمة المرور'), 'Passw0rd!234')
     await userEvent.click(screen.getByRole('button', { name: 'دخول' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: /أهلاً يا Sara/ })).toBeInTheDocument()
+    expect(await screen.findByText('أهلاً يا Sara')).toBeInTheDocument()
     const login = calls.find((c) => c.url === '/api/auth/login')!
     expect(login.body).toEqual({ email: 'sara@test.local', password: 'Passw0rd!234' })
     expect(login.headers.get('X-Auth-Transport')).toBe('cookie')
