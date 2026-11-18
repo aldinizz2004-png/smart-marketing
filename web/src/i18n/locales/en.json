@@ -38,7 +38,8 @@
       "awaitingReview": "Awaiting your review",
       "complaints": "Complaints to answer",
       "conversations": "Chats waiting for you",
-      "scheduled": "Scheduled posts"
+      "scheduled": "Scheduled posts",
+      "commentsToAnswer": "Comments without a reply"
     },
     "greetingName": "Welcome, {{name}} 👋",
     "attention": "Needs your attention",
@@ -62,6 +63,37 @@
       "brand": "Describe your brand",
       "account": "Connect a social account",
       "product": "Add your first product"
+    },
+    "kpi": {
+      "reach": "Reach",
+      "engagement": "Engagement rate",
+      "posts": "Posts published",
+      "messages": "Messages and comments",
+      "vsLastWeek": "Last 7 days against the week before",
+      "messagesHint": "Waiting for your reply"
+    },
+    "ai": {
+      "title": "AI suggestion",
+      "empty": "No new suggestions right now.",
+      "emptyHint": "Run an analysis and the AI will suggest what to post and when.",
+      "open": "See the suggestion",
+      "run": "Run an analysis",
+      "confidence": "Confidence {{value}}"
+    },
+    "mix": {
+      "title": "What customers say",
+      "link": "Comments",
+      "praise": "Praise",
+      "question": "Questions",
+      "complaint": "Complaints",
+      "happy": "happy",
+      "none": "No analysed comments yet."
+    },
+    "reportCard": {
+      "title": "Latest report",
+      "open": "Open the report",
+      "none": "No report yet.",
+      "create": "Create a report"
     }
   },
   "pages": {
