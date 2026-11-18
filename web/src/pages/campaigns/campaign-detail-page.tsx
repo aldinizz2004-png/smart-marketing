@@ -136,7 +136,7 @@ function PlanSection({ campaignId, canEdit }: { campaignId: string; canEdit: boo
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-linear-to-br from-grape-500 to-coral-400 p-5 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 night p-5">
         <div>
           <h2 className="text-lg font-bold">{t('campaigns.plan.title')}</h2>
           <p className="text-sm text-white/85">{t('campaigns.plan.subtitle')}</p>

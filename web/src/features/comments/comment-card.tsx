@@ -46,7 +46,7 @@ export function CommentCard({ comment }: { comment: Comment }) {
   return (
     <li className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-grape-400 to-brand-500 text-sm font-bold text-white">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-bold text-ink">
           {initials(name)}
         </span>
         <div className="min-w-0 flex-1">

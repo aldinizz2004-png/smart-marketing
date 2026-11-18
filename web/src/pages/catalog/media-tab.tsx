@@ -72,7 +72,7 @@ export function MediaTab() {
                   <button
                     type="button"
                     onClick={() => setSelected(asset)}
-                    className="group block w-full overflow-hidden rounded-2xl border border-line bg-surface text-start shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="group block w-full overflow-hidden rounded-[20px] border border-line bg-surface text-start hover:border-brand-500/50"
                     aria-label={`${t(`media.kinds.${asset.kind}`)}${asset.visualDescription ? ` — ${asset.visualDescription}` : ''}`}
                   >
                     <div className="relative">

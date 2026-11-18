@@ -90,7 +90,7 @@ export function OffersTab() {
                       <h3 className="font-bold [overflow-wrap:anywhere]">{offer.title}</h3>
                       {offer.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{offer.description}</p>}
                     </div>
-                    <span className="shrink-0 rounded-xl bg-linear-to-br from-sun-300 to-sun-400 px-3 py-1.5 text-lg font-extrabold text-amber-950">
+                    <span className="shrink-0 rounded-xl bg-sun-400 px-3 py-1.5 font-display text-lg font-bold text-night">
                       {offer.discountPercent != null
                         ? t('catalog.percentOff', { value: formatNumber(offer.discountPercent, i18n.language, 0) })
                         : formatMoney(offer.offerPrice ?? 0, offer.currency ?? 'ILS', i18n.language)}

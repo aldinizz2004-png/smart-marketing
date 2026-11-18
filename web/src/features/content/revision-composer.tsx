@@ -109,7 +109,7 @@ export function RevisionComposer({ businessId, submitLabel, onSubmit, base, show
                 mode === value ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/40' : 'border-line hover:bg-surface-2',
               )}
             >
-              <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl text-white', value === 'ai' ? 'bg-linear-to-br from-grape-400 to-coral-400' : 'bg-linear-to-br from-brand-500 to-brand-700')}>
+              <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', value === 'ai' ? 'bg-night text-sun-400' : 'bg-surface-2 text-ink')}>
                 <Icon className="size-5" aria-hidden />
               </span>
               <span>
