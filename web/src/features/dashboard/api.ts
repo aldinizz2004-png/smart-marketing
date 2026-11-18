@@ -37,6 +37,42 @@ export function useWeekPerformance(businessId: string) {
   })
 }
 
+export function usePreviousWeekPerformance(businessId: string) {
+  return useQuery({
+    queryKey: ['dashboard', 'performance-previous', businessId],
+    queryFn: () =>
+      unwrap(api.GET('/api/businesses/{businessId}/performance', { params: { path: { businessId }, query: { From: daysAgo(14), To: daysAgo(7) } } })),
+  })
+}
+
+// How customers talk about the shop, by comment category.
+export function useCommentMix(businessId: string) {
+  return useQuery({
+    queryKey: ['dashboard', 'comment-mix', businessId],
+    queryFn: async () => {
+      const path = { businessId }
+      const count = (Category: 'Praise' | 'Question' | 'Complaint') =>
+        unwrap(api.GET('/api/businesses/{businessId}/comments', { params: { path, query: { Category, PageSize: 1 } } })).then(
+          (page) => page.totalCount ?? 0,
+        )
+      const [praise, question, complaint] = await Promise.all([count('Praise'), count('Question'), count('Complaint')])
+      return { praise, question, complaint, total: praise + question + complaint }
+    },
+  })
+}
+
+export function useTopRecommendation(businessId: string) {
+  return useQuery({
+    queryKey: ['dashboard', 'recommendation', businessId],
+    queryFn: async () => {
+      const page = await unwrap(
+        api.GET('/api/businesses/{businessId}/recommendations', { params: { path: { businessId }, query: { Status: 'Pending', PageSize: 1 } } }),
+      )
+      return page.items?.[0] ?? null
+    },
+  })
+}
+
 export function useUpcomingJobs(businessId: string) {
   return useQuery({
     queryKey: ['dashboard', 'upcoming', businessId],
