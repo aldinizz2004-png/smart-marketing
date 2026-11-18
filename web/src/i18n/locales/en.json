@@ -16,7 +16,12 @@
     "catalog": "Products & offers",
     "competitors": "Competitors",
     "insights": "Performance & tips",
-    "reports": "Reports"
+    "reports": "Reports",
+    "groups": {
+      "today": "Today",
+      "content": "Content and sales",
+      "growth": "Growth"
+    }
   },
   "actions": {
     "switchLanguage": "العربية",
@@ -85,8 +90,8 @@
       "praise": "Praise",
       "question": "Questions",
       "complaint": "Complaints",
-      "happy": "happy",
-      "none": "No analysed comments yet."
+      "none": "No analysed comments yet.",
+      "sentence": "Out of every 10 comments: {{praise}} praise, {{question}} questions and {{complaint}} complaints."
     },
     "reportCard": {
       "title": "Latest report",

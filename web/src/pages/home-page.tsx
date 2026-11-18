@@ -1,7 +1,4 @@
-import {
-  ArrowLeft, CalendarClock, CheckCircle2, Circle, FileText, Hourglass, MessageCircleQuestion, MessageCircleWarning, MessagesSquare, Sparkles,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Circle, FileText, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useSession } from '@/auth/use-session'
@@ -172,34 +169,36 @@ function AiSuggestion() {
   )
 }
 
-type Row = { key: string; icon: LucideIcon; tone: string; to: string; value?: number }
+type Row = { key: string; to: string; value?: number; urgent?: boolean }
 
 function AttentionList() {
   const { t, i18n } = useTranslation()
   const { businessId } = useWorkspace()
   const counts = useAttentionCounts(businessId)
   const rows: Row[] = [
-    { key: 'awaitingReview', icon: Hourglass, tone: 'bg-sun-400/20 text-sun-700 dark:text-sun-300', to: '/content?status=InReview', value: counts.data?.awaitingReview },
-    { key: 'complaints', icon: MessageCircleWarning, tone: 'bg-coral-400/15 text-coral-500', to: '/comments?category=Complaint&needsReply=true', value: counts.data?.complaints },
-    { key: 'conversations', icon: MessagesSquare, tone: 'bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300', to: '/inbox?status=WaitingForOwner', value: counts.data?.conversationsWaiting },
-    { key: 'commentsToAnswer', icon: MessageCircleQuestion, tone: 'bg-grape-400/15 text-grape-500', to: '/comments?needsReply=true', value: counts.data?.commentsToAnswer },
-    { key: 'scheduled', icon: CalendarClock, tone: 'bg-surface-2 text-ink', to: '/content?tab=schedule', value: counts.data?.scheduled },
+    { key: 'complaints', to: '/comments?category=Complaint&needsReply=true', value: counts.data?.complaints, urgent: true },
+    { key: 'conversations', to: '/inbox?status=WaitingForOwner', value: counts.data?.conversationsWaiting },
+    { key: 'commentsToAnswer', to: '/comments?needsReply=true', value: counts.data?.commentsToAnswer },
+    { key: 'awaitingReview', to: '/content?status=InReview', value: counts.data?.awaitingReview },
+    { key: 'scheduled', to: '/content?tab=schedule', value: counts.data?.scheduled },
   ]
   return (
     <Card className="p-5" aria-label={t('home.attention')}>
-      <h2 className="mb-2 px-1 text-lg font-bold">{t('home.attention')}</h2>
-      <ul className="divide-y divide-line">
-        {rows.map(({ key, icon: Icon, tone, to, value }) => (
-          <li key={key}>
-            <Link to={to} className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-surface-2">
-              <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl', tone)}>
-                <Icon className="size-4.5" aria-hidden />
-              </span>
-              <span className="flex-1 text-sm">{t(`home.stats.${key}`)}</span>
-              <span className="text-lg font-bold">{counts.isPending ? '…' : counts.isError ? '—' : formatNumber(value, i18n.language)}</span>
-            </Link>
-          </li>
-        ))}
+      <h2 className="mb-1 text-lg font-bold">{t('home.attention')}</h2>
+      <ul>
+        {rows.map(({ key, to, value, urgent }) => {
+          const empty = !counts.isPending && !value
+          return (
+            <li key={key}>
+              <Link to={to} className={cn('flex items-baseline gap-4 border-b border-line py-3 last:border-0 hover:text-brand-700 dark:hover:text-brand-300', empty && 'text-muted')}>
+                <span className={cn('w-10 shrink-0 font-display text-2xl font-bold tabular-nums', urgent && !empty && 'text-coral-500')}>
+                  {counts.isPending ? '…' : counts.isError ? '—' : formatNumber(value, i18n.language)}
+                </span>
+                <span className="flex-1">{t(`home.stats.${key}`)}</span>
+              </Link>
+            </li>
+          )
+        })}
       </ul>
     </Card>
   )
@@ -210,47 +209,60 @@ function CommentMix() {
   const { businessId } = useWorkspace()
   const mix = useCommentMix(businessId)
   const data = mix.data
-  const share = (n: number) => (data && data.total > 0 ? n / data.total : 0)
-  const praise = share(data?.praise ?? 0)
-  const question = share(data?.question ?? 0)
+  const tens = outOfTen([data?.praise ?? 0, data?.question ?? 0, data?.complaint ?? 0])
   const slices = [
-    { key: 'praise', color: 'bg-brand-600', value: praise },
-    { key: 'question', color: 'bg-sun-400', value: question },
-    { key: 'complaint', color: 'bg-coral-500', value: share(data?.complaint ?? 0) },
+    { key: 'praise', color: 'bg-brand-600', value: tens[0]! },
+    { key: 'question', color: 'bg-sun-400', value: tens[1]! },
+    { key: 'complaint', color: 'bg-coral-500', value: tens[2]! },
   ]
-  const ring = `conic-gradient(var(--color-brand-600) 0 ${praise * 100}%, var(--color-sun-400) 0 ${(praise + question) * 100}%, var(--color-coral-500) 0 100%)`
 
   return (
     <Card className="flex flex-col gap-4 p-5">
-      <div className="flex items-center justify-between gap-2 px-1">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{t('home.mix.title')}</h2>
         <Link to="/comments" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">{t('home.mix.link')}</Link>
       </div>
       {mix.isPending ? (
         <p className="text-sm text-muted">…</p>
       ) : !data || data.total === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-muted">{t('home.mix.none')}</p>
+        <p className="text-sm text-muted">{t('home.mix.none')}</p>
       ) : (
-        <div className="flex items-center gap-5">
-          <div className="grid size-28 shrink-0 place-items-center rounded-full" style={{ background: ring }} role="img" aria-label={slices.map((s) => `${t(`home.mix.${s.key}`)} ${formatPercent(s.value, i18n.language, 0)}`).join('، ')}>
-            <div className="grid size-20 place-items-center rounded-full bg-surface text-center">
-              <span className="text-xl font-bold leading-none">{formatPercent(praise, i18n.language, 0)}</span>
-              <span className="text-[11px] text-muted">{t('home.mix.happy')}</span>
-            </div>
+        <>
+          <p className="text-lg leading-relaxed">
+            {t('home.mix.sentence', {
+              praise: formatNumber(tens[0], i18n.language),
+              question: formatNumber(tens[1], i18n.language),
+              complaint: formatNumber(tens[2], i18n.language),
+            })}
+          </p>
+          <div className="flex h-3 gap-1" role="img" aria-label={slices.map((s) => `${t(`home.mix.${s.key}`)} ${s.value}/10`).join('، ')}>
+            {slices.filter((s) => s.value > 0).map((s) => (
+              <span key={s.key} className={cn('h-full rounded-full', s.color)} style={{ flexGrow: s.value }} />
+            ))}
           </div>
-          <ul className="flex-1 space-y-3 text-sm">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             {slices.map((s) => (
-              <li key={s.key} className="flex items-center gap-2">
-                <span className={cn('size-2.5 rounded-sm', s.color)} aria-hidden />
-                <span className="flex-1">{t(`home.mix.${s.key}`)}</span>
-                <b>{formatPercent(s.value, i18n.language, 0)}</b>
+              <li key={s.key} className="flex items-center gap-1.5">
+                <span className={cn('size-2 rounded-full', s.color)} aria-hidden />
+                {t(`home.mix.${s.key}`)}
               </li>
             ))}
           </ul>
-        </div>
+        </>
       )}
     </Card>
   )
+}
+
+// Splits counts into whole parts of ten that always add up to ten.
+function outOfTen(counts: number[]) {
+  const total = counts.reduce((a, b) => a + b, 0)
+  if (total === 0) return counts.map(() => 0)
+  const raw = counts.map((c) => (c / total) * 10)
+  const parts = raw.map(Math.floor)
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0])
+  for (let i = 0; parts.reduce((a, b) => a + b, 0) < 10; i++) parts[order[i % order.length]![1]]! += 1
+  return parts
 }
 
 function UpcomingPosts() {
@@ -304,12 +316,10 @@ function LatestReport() {
   const data = report.data
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-brand-700 dark:text-brand-300">
-          <FileText className="size-5" aria-hidden />
-        </span>
-        <h2 className="text-lg font-bold">{t('home.reportCard.title')}</h2>
-      </div>
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <FileText className="size-5 text-muted" strokeWidth={1.75} aria-hidden />
+        {t('home.reportCard.title')}
+      </h2>
       {data ? (
         <>
           <p className="text-sm text-muted">{t('home.report', { date: formatDate(data.periodEnd, i18n.language, { day: 'numeric', month: 'long' }) })}</p>

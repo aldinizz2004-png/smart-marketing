@@ -16,7 +16,12 @@
     "catalog": "المنتجات والعروض",
     "competitors": "المنافسين",
     "insights": "الأداء والتوصيات",
-    "reports": "التقارير"
+    "reports": "التقارير",
+    "groups": {
+      "today": "اليوم",
+      "content": "المحتوى والبيع",
+      "growth": "النمو"
+    }
   },
   "actions": {
     "switchLanguage": "English",
@@ -85,8 +90,8 @@
       "praise": "إعجاب ومدح",
       "question": "أسئلة",
       "complaint": "شكاوى",
-      "happy": "راضيين",
-      "none": "لسا ما في تعليقات محلّلة."
+      "none": "لسا ما في تعليقات محلّلة.",
+      "sentence": "من كل 10 تعليقات: {{praise}} مدح، {{question}} أسئلة، و{{complaint}} شكاوى."
     },
     "reportCard": {
       "title": "آخر تقرير",
