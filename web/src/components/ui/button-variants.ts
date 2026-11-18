@@ -5,9 +5,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          'bg-linear-to-br from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-600/25 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-600/30',
-        sun: 'bg-sun-400 text-brand-950 shadow-lg shadow-sun-500/25 hover:-translate-y-0.5 hover:bg-sun-300',
+        primary: 'bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700',
+        sun: 'bg-sun-400 text-night hover:bg-sun-300',
         secondary: 'border border-line bg-surface text-ink hover:bg-surface-2',
         ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
         danger: 'bg-coral-500 text-white shadow-lg shadow-coral-500/25 hover:bg-coral-400',
