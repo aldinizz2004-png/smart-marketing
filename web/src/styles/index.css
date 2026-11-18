@@ -3,11 +3,14 @@
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource/noto-kufi-arabic/600.css';
+@import '@fontsource/noto-kufi-arabic/700.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
 
   --color-brand-50: #ecfdf8;
   --color-brand-100: #d1faef;
@@ -29,8 +32,8 @@
   --color-night: #072420;
   --color-night-2: #0d3631;
   --color-night-line: #16463f;
-  --color-coral-400: #fb7185;
-  --color-coral-500: #f43f5e;
+  --color-coral-400: #f07a74;
+  --color-coral-500: #e2554f;
   --color-grape-400: #a78bfa;
   --color-grape-500: #8b5cf6;
   --color-lime-accent: #a3e635;
@@ -38,12 +41,12 @@
 
 /* Surfaces and text change with the theme; brand colors stay the same. */
 :root {
-  --bg: #f6f4ef;
+  --bg: #f3f6f4;
   --surface: #ffffff;
-  --surface-2: #f1ede4;
+  --surface-2: #e9efec;
   --ink: #10201d;
-  --muted: #56655f;
-  --line: #e8e2d6;
+  --muted: #536560;
+  --line: #dce5e1;
   color-scheme: light;
 }
 
@@ -90,6 +93,11 @@
 
   body {
     @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
   }
 
   @media (prefers-reduced-motion: no-preference) {
