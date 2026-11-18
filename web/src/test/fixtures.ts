@@ -54,5 +54,6 @@ export function dashboardRoutes() {
     { path: `${b}/brand-profile`, status: 404, body: { title: 'Not Found' } },
     { path: `${b}/social-accounts`, body: [] },
     { path: `${b}/products`, body: paged([]) },
+    { path: `${b}/recommendations`, body: paged([]) },
   ]
 }
