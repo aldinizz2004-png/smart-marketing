@@ -22,8 +22,13 @@
   --color-brand-950: #042f2b;
 
   --color-sun-300: #fcd34d;
-  --color-sun-400: #fbbf24;
-  --color-sun-500: #f59e0b;
+  --color-sun-400: #f5b91e;
+  --color-sun-500: #e0a20b;
+  --color-sun-700: #8a6200;
+
+  --color-night: #072420;
+  --color-night-2: #0d3631;
+  --color-night-line: #16463f;
   --color-coral-400: #fb7185;
   --color-coral-500: #f43f5e;
   --color-grape-400: #a78bfa;
@@ -33,13 +38,28 @@
 
 /* Surfaces and text change with the theme; brand colors stay the same. */
 :root {
-  --bg: #f2faf8;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --surface-2: #e8f6f2;
-  --ink: #0b1f1c;
-  --muted: #56706b;
-  --line: #d6ebe5;
+  --surface-2: #f1ede4;
+  --ink: #10201d;
+  --muted: #56655f;
+  --line: #e8e2d6;
   color-scheme: light;
+}
+
+/* The sidebar keeps a dark look in both themes; components inside it read these instead. */
+.night {
+  --surface: #0d3631;
+  --surface-2: #11403a;
+  --ink: #ffffff;
+  --muted: #a3c6bf;
+  --line: #16463f;
+  background-color: #072420;
+  color: var(--ink);
+}
+
+.dark .night {
+  background-color: #04110f;
 }
 
 .dark {
