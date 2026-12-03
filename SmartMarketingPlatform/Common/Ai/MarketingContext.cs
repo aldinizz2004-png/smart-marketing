@@ -27,7 +27,12 @@ public sealed record MarketingContext(
 {
     // The latest patterns learned from tracked competitors and inspirations.
     public IReadOnlyList<InsightInfo> Insights { get; init; } = [];
+
+    // Text the owner gave about the business (menu, guidelines, website copy, past posts).
+    public IReadOnlyList<KnowledgeInfo> Knowledge { get; init; } = [];
 }
+
+public sealed record KnowledgeInfo(KnowledgeSourceType Type, string Text);
 
 public sealed record ProductInfo(Guid Id, string Name, decimal Price, string Currency)
 {

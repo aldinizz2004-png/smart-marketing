@@ -12,6 +12,9 @@ public sealed class MarketingContextBuilder(MarketingDbContext db, IPlanLimits p
 {
     private const int MaxItems = 20;
     private const int MaxInsights = 8;
+    private const int MaxKnowledgeSources = 10;
+    private const int MaxKnowledgeCharsPerSource = 2_000;
+    private const int MaxKnowledgeChars = 6_000;
     private static readonly string[] DefaultChannels = ["instagram", "facebook"];
 
     public async Task<MarketingContext> BuildAsync(Guid businessId, Guid? campaignId, CancellationToken cancellationToken)
@@ -82,6 +85,16 @@ public sealed class MarketingContextBuilder(MarketingDbContext db, IPlanLimits p
             .Select(i => new InsightInfo(i.Id, i.InsightType, i.Summary, CompetitorInsightDetails.ReadApplyToUs(i.DetailsJson)))
             .ToList();
 
+        // Only usable text: Processed (not Pending, Failed or Disabled), newest first, and a bounded total
+        // so a long menu cannot crowd out the rest of the prompt.
+        var sources = await db.KnowledgeSources.AsNoTracking()
+            .Where(k => k.BusinessId == businessId && k.StatusId == StatusIds.KnowledgeSource.Processed && k.ExtractedText != null)
+            .OrderByDescending(k => k.CreatedAt).ThenByDescending(k => k.Id)
+            .Take(MaxKnowledgeSources)
+            .Select(k => new { k.SourceType, Text = k.ExtractedText!.Substring(0, MaxKnowledgeCharsPerSource) })
+            .ToListAsync(cancellationToken);
+        var knowledge = TrimKnowledge(sources.Select(s => new KnowledgeInfo(s.SourceType, s.Text)));
+
         return new MarketingContext(
             business.Id, business.Name, business.Category, business.City, business.TimeZoneId, business.DefaultCurrency,
             brand?.Dialect, brand?.Tone, brand?.EmojiLevel ?? 1,
@@ -94,7 +107,25 @@ public sealed class MarketingContextBuilder(MarketingDbContext db, IPlanLimits p
             campaign is null ? null : new CampaignInfo(campaign.Id, campaign.Name, campaign.Objective, campaign.GoalStatement,
                 campaign.Budget, campaign.BudgetCurrency, campaign.StartsAt, campaign.EndsAt))
         {
-            Insights = insights
+            Insights = insights,
+            Knowledge = knowledge
         };
+    }
+
+    public static List<KnowledgeInfo> TrimKnowledge(IEnumerable<KnowledgeInfo> sources)
+    {
+        var kept = new List<KnowledgeInfo>();
+        var total = 0;
+        foreach (var source in sources)
+        {
+            var text = source.Text.Trim();
+            if (text.Length == 0) continue;
+            var room = MaxKnowledgeChars - total;
+            if (room <= 0) break;
+            if (text.Length > room) text = text[..room];
+            kept.Add(source with { Text = text });
+            total += text.Length;
+        }
+        return kept;
     }
 }
