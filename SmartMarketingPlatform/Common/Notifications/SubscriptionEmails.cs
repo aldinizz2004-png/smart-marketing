@@ -27,8 +27,8 @@ public static class SubscriptionEmails
             ? Message(to, "ltr", $"Your {productName} plan is active",
                 $"<p>We received your payment. Your <b>{plan}</b> plan is active until <b>{Encode(date)}</b>.</p>",
                 link, "Open the platform")
-            : Message(to, "rtl", $"باقتك في {productName} صارت فعّالة",
-                $"<p>وصلتنا دفعتك. باقتك (<b>{plan}</b>) فعّالة لحد <b>{Encode(date)}</b>.</p>",
+            : Message(to, "rtl", $"باقتك في {productName} أصبحت فعّالة",
+                $"<p>وصلتنا دفعتك. باقتك (<b>{plan}</b>) فعّالة حتى <b>{Encode(date)}</b>.</p>",
                 link, "افتح المنصة");
     }
 
@@ -46,14 +46,14 @@ public static class SubscriptionEmails
         var whatAr = isTrial ? "تجربتك المجانية" : "باقتك";
         var whenAr = daysLeft switch
         {
-            <= 1 => "بكرا",
+            <= 1 => "غداً",
             2 => "بعد يومين",
             <= 10 => $"بعد {daysLeft} أيام",
-            _ => $"بعد {daysLeft} يوم"
+            _ => $"بعد {daysLeft} يوماً"
         };
-        return Message(to, "rtl", $"{whatAr} بتخلص {whenAr}",
-            $"<p>{whatAr} في {Encode(productName)} بتخلص {whenAr}. اختار باقة هلأ عشان منشوراتك وردودك تضل شغّالة بدون انقطاع.</p>",
-            link, "اختار باقة");
+        return Message(to, "rtl", $"{whatAr} تنتهي {whenAr}",
+            $"<p>{whatAr} في {Encode(productName)} تنتهي {whenAr}. اختر باقة الآن لتستمر منشوراتك وردودك دون انقطاع.</p>",
+            link, "اختر باقة");
     }
 
     private static EmailMessage Message(string to, string dir, string subject, string bodyHtml, string link, string button) =>

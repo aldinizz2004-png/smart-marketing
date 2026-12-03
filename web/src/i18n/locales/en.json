@@ -396,11 +396,13 @@
     "yourChoice": "You chose",
     "period": "From {{from}} to {{to}}",
     "howToPay": "How to pay",
-    "howToPayHint": "For now, payment is by bank transfer or e-wallet. After paying, enter the transfer reference to activate.",
+    "howToPayHint": "Pay by bank transfer or e-wallet, then send the receipt with your shop name to <mail>{{email}}</mail>.",
     "reference": "Transfer reference",
     "referenceHint": "Kept to match your payment.",
     "activate": "Activate subscription",
-    "changePlan": "Change plan"
+    "changePlan": "Change plan",
+    "awaiting": "Waiting for your payment",
+    "awaitingHint": "We activate your plan within one working day of receiving the payment, and email you when it starts."
   },
   "onboarding": {
     "progress": "Getting started",
@@ -418,9 +420,14 @@
       "title": "Choose your plan",
       "subtitle": "You can change or renew it any time.",
       "payTitle": "Last step: payment",
-      "paySubtitle": "Activate your subscription to start.",
+      "paySubtitle": "Your request is saved. Send the payment and we will start your plan.",
       "askOwner": "Only the account owner can activate the subscription. Ask them to finish it.",
-      "activated": "Your subscription is active 🎉"
+      "activated": "Your subscription is active 🎉",
+      "endedTitle": "Choose a plan to continue",
+      "endedSubtitle": "Your free trial or plan has ended. Your shops, posts and settings are kept.",
+      "trialTitle": "Try everything free for 30 days",
+      "trialHint": "No payment needed. Choose a plan any time before the trial ends.",
+      "startTrial": "Start the free trial"
     },
     "business": {
       "title": "Tell us about your shop",
@@ -1377,7 +1384,19 @@
       "cancelHint": "The subscription stops and you lose access to the other features. Be sure before you continue.",
       "canceled": "Subscription canceled",
       "none": "There is no active subscription.",
-      "history": "Previous subscriptions"
+      "history": "Previous subscriptions",
+      "trial": "Free trial",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "choosePlan": "Choose a plan",
+      "renewOrChange": "Renew or change plan",
+      "chooseTitle": "Choose a plan",
+      "renewHint": "The new plan starts when the current one ends.",
+      "requestTitle": "Your plan request",
+      "requestCanceled": "Request canceled",
+      "cancelRequest": "Cancel the request",
+      "cancelRequestTitle": "Cancel this plan request?",
+      "cancelRequestHint": "Nothing was paid yet. You can choose another plan after."
     },
     "usage": {
       "title": "AI usage",
@@ -1478,5 +1497,34 @@
       "terms": "Terms of Service",
       "dataDeletion": "Data Deletion"
     }
+  },
+  "subscriptionBanner": {
+    "trial_one": "Free trial: {{count}} day left",
+    "trial_other": "Free trial: {{count}} days left",
+    "plan_one": "Your plan ends in {{count}} day",
+    "plan_other": "Your plan ends in {{count}} days",
+    "choose": "Choose a plan",
+    "askOwner": "The account owner can renew it."
+  },
+  "admin": {
+    "title": "Payments to confirm",
+    "subtitle": "Plan requests from shops. Activate one when its payment arrives.",
+    "back": "Back to the app",
+    "filters": {
+      "Pending": "Waiting",
+      "Active": "Active",
+      "Canceled": "Canceled"
+    },
+    "empty": {
+      "Pending": "No requests are waiting.",
+      "Active": "No active plans yet.",
+      "Canceled": "No canceled requests."
+    },
+    "asked": "Asked on {{date}}",
+    "activate": "Activate",
+    "activateTitle": "Activate the plan of {{name}}",
+    "activateHint": "Only activate after the payment of {{amount}} for the {{plan}} plan has arrived. The owner gets an email.",
+    "referenceHint": "The transfer or receipt number. Each one can be used once.",
+    "activated": "{{name}} is now active"
   }
 }

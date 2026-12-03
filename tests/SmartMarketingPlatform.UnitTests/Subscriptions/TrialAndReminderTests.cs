@@ -100,7 +100,7 @@ public class TrialAndReminderTests
     }
 
     [Theory]
-    [InlineData(1, "بكرا")]
+    [InlineData(1, "غداً")]
     [InlineData(2, "بعد يومين")]
     [InlineData(5, "بعد 5 أيام")]
     public void The_arabic_reminder_counts_days_naturally(int days, string expected)

@@ -48,7 +48,7 @@ describe('knowledge tab', () => {
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ sourceType: 'Guidelines', text: 'نحكي بلهجة نابلسية' }),
     )
-    expect(await screen.findByText('تمت الإضافة. رح يستخدمها الذكاء الاصطناعي بالمنشورات الجاية.')).toBeInTheDocument()
+    expect(await screen.findByText('تمت الإضافة. سيستخدمها الذكاء الاصطناعي في المنشورات القادمة.')).toBeInTheDocument()
   })
 
   it('does not send empty text', async () => {

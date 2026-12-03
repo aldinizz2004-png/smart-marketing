@@ -25,10 +25,10 @@ public static class PasswordResetEmail
 
         return new EmailMessage([to], $"إعادة تعيين كلمة المرور في {productName}", $"""
             <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8">
-            <p>مرحبا {name}،</p>
-            <p>وصلنا طلب لإعادة تعيين كلمة المرور لحسابك في {product}. لتختار كلمة مرور جديدة، افتح هذا الرابط خلال ساعة:</p>
+            <p>مرحباً {name}،</p>
+            <p>وصلنا طلب لإعادة تعيين كلمة المرور لحسابك في {product}. لاختيار كلمة مرور جديدة، افتح هذا الرابط خلال ساعة:</p>
             <p><a href="{href}" style="display:inline-block;padding:10px 18px;background:#14532d;color:#fff;border-radius:8px;text-decoration:none">اختر كلمة مرور جديدة</a></p>
-            <p style="color:#555">إذا ما طلبت هذا، تجاهل الرسالة. كلمة المرور تبعتك ما رح تتغير.</p>
+            <p style="color:#555">إذا لم تطلب ذلك، تجاهل هذه الرسالة وستبقى كلمة مرورك كما هي.</p>
             </div>
             """);
     }

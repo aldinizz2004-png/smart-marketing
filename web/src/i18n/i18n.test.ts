@@ -28,7 +28,25 @@ describe('i18n', () => {
     expect(storedLanguage()).toBe('en')
   })
 
+  // Arabic has six plural forms (zero, one, two, few, many, other) where English has two,
+  // so plural keys are compared by their base name.
+  const base = (all: string[]) => [...new Set(all.map((k) => k.replace(/_(zero|one|two|few|many|other)$/, '')))].sort()
+
   it('has the same keys in Arabic and English', () => {
-    expect(keys(en).sort()).toEqual(keys(ar).sort())
+    expect(base(keys(en))).toEqual(base(keys(ar)))
+  })
+
+  it('gives every Arabic plural all six forms', () => {
+    const forms = ['zero', 'one', 'two', 'few', 'many', 'other']
+    const plural = base(keys(ar).filter((k) => /_(one|other)$/.test(k)))
+    const missing = plural.flatMap((k) => forms.map((f) => `${k}_${f}`)).filter((k) => !keys(ar).includes(k))
+    expect(missing).toEqual([])
+  })
+
+  it('counts days the Arabic way', () => {
+    expect(i18n.t('settings.plan.daysLeft', { count: 1 })).toBe('بقي يوم واحد')
+    expect(i18n.t('settings.plan.daysLeft', { count: 2 })).toBe('بقي يومان')
+    expect(i18n.t('settings.plan.daysLeft', { count: 5 })).toBe('بقيت 5 أيام')
+    expect(i18n.t('settings.plan.daysLeft', { count: 14 })).toBe('بقي 14 يوماً')
   })
 })
