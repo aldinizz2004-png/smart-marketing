@@ -1378,5 +1378,16 @@
         "ImageDescription": "Image descriptions"
       }
     }
+  },
+  "legal": {
+    "label": "Legal documents",
+    "home": "Smart Marketing home",
+    "updated": "Last updated {{date}}",
+    "contact": "Questions or requests about your data?",
+    "docs": {
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "dataDeletion": "Data Deletion"
+    }
   }
 }

@@ -15,6 +15,7 @@ import { HomePage } from '@/pages/home-page'
 import { InboxPage } from '@/pages/inbox/inbox-page'
 import { InsightsPage } from '@/pages/insights/insights-page'
 import { LandingPage } from '@/pages/landing/landing-page'
+import { LegalPage } from '@/pages/legal/legal-page'
 import { NewBusinessPage } from '@/pages/new-business-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { OnboardingPage } from '@/pages/onboarding/onboarding-page'
@@ -29,6 +30,9 @@ export function AppRoutes() {
       <Route path="welcome" element={<LandingPage />} />
       <Route path="login" element={<PublicOnly><LoginPage /></PublicOnly>} />
       <Route path="register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+      <Route path="privacy" element={<LegalPage doc="privacy" />} />
+      <Route path="terms" element={<LegalPage doc="terms" />} />
+      <Route path="data-deletion" element={<LegalPage doc="dataDeletion" />} />
       <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
       <Route element={<RequireAuth><RequireWorkspace><AppShell /></RequireWorkspace></RequireAuth>}>
         <Route index element={<HomePage />} />
