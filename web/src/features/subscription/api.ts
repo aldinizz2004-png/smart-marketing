@@ -41,12 +41,42 @@ export function useCreateSubscription() {
   })
 }
 
-export function useActivateSubscription() {
+export function useStartTrial() {
   const invalidate = useInvalidateBilling()
   return useMutation({
-    mutationFn: ({ id, paymentReference }: { id: string; paymentReference: string }) =>
-      unwrap(api.POST('/api/tenant/subscriptions/{id}/activate', { params: { path: { id } }, body: { paymentReference } })),
+    mutationFn: () => unwrap(api.POST('/api/tenant/subscriptions/trial')),
     onSuccess: invalidate,
+  })
+}
+
+// Days of access left, counted up (a period ending in 20 hours has 1 day left).
+export function daysLeft(subscription: Pick<Subscription, 'endsAt'>, now = Date.now()) {
+  if (!subscription.endsAt) return 0
+  return Math.max(0, Math.ceil((Date.parse(subscription.endsAt) - now) / 86_400_000))
+}
+
+export function useMe(enabled = true) {
+  return useQuery({ queryKey: ['me'], queryFn: () => unwrap(api.GET('/api/me')), staleTime: 5 * 60_000, enabled })
+}
+
+export type AdminSubscription = components['schemas']['AdminSubscriptionResponse']
+export type AdminStatus = 'Pending' | 'Active' | 'Canceled'
+
+const adminKey = (status: AdminStatus) => ['admin-subscriptions', status] as const
+
+export function useAdminSubscriptions(status: AdminStatus) {
+  return useQuery({
+    queryKey: adminKey(status),
+    queryFn: () => unwrap(api.GET('/api/admin/subscriptions', { params: { query: { status, PageSize: 100 } } })),
+  })
+}
+
+export function useAdminActivate() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, paymentReference }: { id: string; paymentReference: string }) =>
+      unwrap(api.POST('/api/admin/subscriptions/{id}/activate', { params: { path: { id } }, body: { paymentReference } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-subscriptions'] }),
   })
 }
 

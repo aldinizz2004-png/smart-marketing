@@ -12,7 +12,7 @@ import { ErrorState } from '@/components/error-state'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { FullPageSpinner } from '@/components/ui/spinner'
+import { FullPageSpinner, Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/components/ui/toast-context'
 import { useSaveBrandProfile } from '@/features/brand/api'
 import { BrandProfileForm } from '@/features/brand/brand-profile-form'
@@ -20,8 +20,8 @@ import { BusinessForm } from '@/features/business/business-form'
 import { ConnectAccountForm } from '@/features/social/connect-account-form'
 import { useSocialAccounts } from '@/features/social/api'
 import { SocialAccountsList } from '@/features/social/social-accounts-list'
-import { useActivateSubscription, useCancelSubscription, useCreateSubscription, useSubscriptions } from '@/features/subscription/api'
-import { PaymentForm } from '@/features/subscription/payment-form'
+import { useCancelSubscription, useCreateSubscription, useStartTrial, useSubscriptions } from '@/features/subscription/api'
+import { AwaitingPayment } from '@/features/subscription/payment-form'
 import { PlanPicker } from '@/features/subscription/plan-picker'
 import { useBusinesses, useCreateBusiness, useTenant } from '@/features/workspace/api'
 import { cn } from '@/lib/cn'
@@ -136,10 +136,12 @@ function PlanStep({ canPay }: { canPay: boolean }) {
   const toast = useToast()
   const subscriptions = useSubscriptions()
   const create = useCreateSubscription()
-  const activate = useActivateSubscription()
+  const startTrial = useStartTrial()
   const cancel = useCancelSubscription()
 
-  const pending = subscriptions.data?.items?.find((s) => s.status?.code === 'Pending')
+  const items = subscriptions.data?.items ?? []
+  const pending = items.find((s) => s.status?.code === 'Pending')
+  const trialUsed = items.some((s) => s.isTrial || s.status?.code === 'Active')
 
   if (!canPay)
     return (
@@ -151,28 +153,42 @@ function PlanStep({ canPay }: { canPay: boolean }) {
   return (
     <div>
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold">{pending ? t('onboarding.plan.payTitle') : t('onboarding.plan.title')}</h1>
-        <p className="mt-2 text-muted">{pending ? t('onboarding.plan.paySubtitle') : t('onboarding.plan.subtitle')}</p>
+        <h1 className="text-3xl font-bold">
+          {pending ? t('onboarding.plan.payTitle') : trialUsed ? t('onboarding.plan.endedTitle') : t('onboarding.plan.title')}
+        </h1>
+        <p className="mt-2 text-muted">
+          {pending ? t('onboarding.plan.paySubtitle') : trialUsed ? t('onboarding.plan.endedSubtitle') : t('onboarding.plan.subtitle')}
+        </p>
       </div>
-      {subscriptions.isPending ? null : pending ? (
-        <PaymentForm
+      {subscriptions.isPending ? null : subscriptions.isError ? (
+        <ErrorState error={subscriptions.error} onRetry={() => void subscriptions.refetch()} />
+      ) : pending ? (
+        <AwaitingPayment
           subscription={pending}
           changing={cancel.isPending}
           onChangePlan={() => cancel.mutate(pending.id ?? '', { onError: (e) => toast.error(e) })}
-          onPay={async (paymentReference) => {
-            try {
-              await activate.mutateAsync({ id: pending.id ?? '', paymentReference })
-              toast.success(t('onboarding.plan.activated'))
-            } catch (error) {
-              toast.error(error)
-            }
-          }}
         />
       ) : (
-        <PlanPicker
-          busyPlan={create.isPending ? create.variables?.plan : null}
-          onChoose={(plan, duration) => create.mutate({ plan, duration }, { onError: (e) => toast.error(e) })}
-        />
+        <div className="space-y-8">
+          {!trialUsed && (
+            <div className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-[20px] border border-brand-400/40 bg-brand-100/50 p-6 text-center dark:bg-brand-900/30">
+              <p className="text-lg font-bold">{t('onboarding.plan.trialTitle')}</p>
+              <p className="text-sm text-muted">{t('onboarding.plan.trialHint')}</p>
+              <Button
+                size="lg"
+                disabled={startTrial.isPending}
+                onClick={() => startTrial.mutate(undefined, { onError: (e) => toast.error(e) })}
+              >
+                {startTrial.isPending && <Spinner />}
+                {t('onboarding.plan.startTrial')}
+              </Button>
+            </div>
+          )}
+          <PlanPicker
+            busyPlan={create.isPending ? create.variables?.plan : null}
+            onChoose={(plan, duration) => create.mutate({ plan, duration }, { onError: (e) => toast.error(e) })}
+          />
+        </div>
       )}
     </div>
   )
