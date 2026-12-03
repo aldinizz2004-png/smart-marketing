@@ -13,7 +13,7 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
   const { t, i18n } = useTranslation()
   const english = i18n.language.startsWith('en')
   const content = (english ? legalEn : legalAr)[doc]
-  const updated = new Intl.DateTimeFormat(english ? 'en-GB' : 'ar-PS', { dateStyle: 'long' }).format(
+  const updated = new Intl.DateTimeFormat(english ? 'en-GB' : 'ar-PS-u-nu-latn', { dateStyle: 'long' }).format(
     new Date(legalContact.updated),
   )
 
