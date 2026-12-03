@@ -8,7 +8,7 @@ public class LlmMarketingAiTests
 {
     private static readonly Guid LatteId = Guid.NewGuid();
 
-    private static MarketingContext Context() => new(
+    internal static MarketingContext Context() => new(
         BusinessId: Guid.NewGuid(),
         BusinessName: "Qahwet Al-Hara",
         Category: "Cafe",
@@ -29,10 +29,10 @@ public class LlmMarketingAiTests
         PublishWindowEnd: "22:00",
         Campaign: null);
 
-    private static ContentBrief Brief(ContentFormat? format = null) =>
+    internal static ContentBrief Brief(ContentFormat? format = null) =>
         new("instagram", ContentType.Post, format, HookType.Question, null, null, null, null);
 
-    private const string GoodPost = """
+    internal const string GoodPost = """
         {"body":"Have you tried our pistachio latte?","format":"Carousel","hookType":"Question","callToAction":"VisitStore","includesOffer":false,"visualIdea":"cup close-up","hashtags":["nablus","coffee time"],"language":"en"}
         """;
 
