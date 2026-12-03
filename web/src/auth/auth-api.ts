@@ -110,6 +110,34 @@ export async function restoreSession() {
   await refreshSession()
 }
 
+async function expectOk(response: Response) {
+  if (!response.ok) throw new ApiError(response.status, (await readJson(response)) as ProblemBody)
+}
+
+// Always "sent" from the user's side: the API never says whether the email has an account.
+export async function forgotPassword(email: string) {
+  await expectOk(await post('/api/auth/forgot-password', { email }))
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  await expectOk(await post('/api/auth/reset-password', { token, newPassword }))
+  // Every session ended on the server; a session still held in this tab is no longer valid.
+  if (sessionStore.get().status === 'authenticated') signOutLocally()
+}
+
+// The API ends every session when the password changes, so this device signs straight back in with the new one.
+export async function changePassword(currentPassword: string, newPassword: string) {
+  const state = sessionStore.get()
+  if (state.status !== 'authenticated') throw new ApiError(401, null)
+  const body = { currentPassword, newPassword }
+  let response = await post('/api/auth/change-password', body, state.session.accessToken)
+  if (response.status === 401 && (await refreshSession())) {
+    response = await post('/api/auth/change-password', body, sessionStore.accessToken() ?? undefined)
+  }
+  await expectOk(response)
+  await readSession(await post('/api/auth/login', { email: state.session.user.email, password: newPassword, tenantId: state.session.tenant.id }))
+}
+
 export async function logoutEverywhere(): Promise<number> {
   const response = await post('/api/auth/logout-all', undefined, sessionStore.accessToken() ?? undefined)
   const body = (await readJson(response)) as { sessionsEnded?: number } | null
