@@ -29,7 +29,8 @@ export function LoginPage() {
   const [failure, setFailure] = useState<ErrorText | null>(null)
   const { register, handleSubmit, formState } = useForm<Values>({ resolver: zodResolver(schema) })
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const state = location.state as { from?: string; passwordReset?: boolean } | null
+  const from = state?.from ?? '/'
 
   const onSubmit = handleSubmit(async (values) => {
     setFailure(null)
@@ -48,13 +49,19 @@ export function LoginPage() {
   return (
     <AuthLayout title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        {state?.passwordReset && !failure && <Alert tone="success" title={t('auth.reset.done')} />}
         {failure && <Alert title={failure.title}>{failure.detail}</Alert>}
         <Field label={t('auth.email')} error={formState.errors.email?.message}>
           <Input type="email" autoComplete="email" dir="ltr" {...register('email')} />
         </Field>
-        <Field label={t('auth.password')} error={formState.errors.password?.message}>
-          <PasswordInput autoComplete="current-password" {...register('password')} />
-        </Field>
+        <div className="space-y-1.5">
+          <Field label={t('auth.password')} error={formState.errors.password?.message}>
+            <PasswordInput autoComplete="current-password" {...register('password')} />
+          </Field>
+          <Link to="/forgot-password" className="inline-block text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
+            {t('auth.login.forgot')}
+          </Link>
+        </div>
         <Button type="submit" size="lg" className="w-full" disabled={formState.isSubmitting}>
           {formState.isSubmitting && <Spinner />}
           {t('auth.login.submit')}

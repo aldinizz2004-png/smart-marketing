@@ -13,7 +13,7 @@ namespace SmartMarketingPlatform.Controllers;
 // Send "X-Auth-Transport: cookie" to keep the refresh token in an httpOnly cookie instead of the body.
 [ApiController]
 [Route("api/auth")]
-public class AuthController(IAuthService auth, ICurrentUser currentUser) : ControllerBase
+public class AuthController(IAuthService auth, IPasswordService passwords, ICurrentUser currentUser) : ControllerBase
 {
     // POST /api/auth/register -> 201 + Location: /api/me
     [HttpPost("register")]
@@ -85,6 +85,44 @@ public class AuthController(IAuthService auth, ICurrentUser currentUser) : Contr
         if (RefreshCookie.IsRequested(Request))
             RefreshCookie.Clear(HttpContext);
         return Ok(new LogoutAllResponse(ended));
+    }
+
+    // POST /api/auth/change-password { currentPassword, newPassword } -> 204; every session ends, sign in again
+    [HttpPost("change-password")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        await passwords.ChangeAsync(currentUser.UserId, request, cancellationToken);
+        if (RefreshCookie.IsRequested(Request))
+            RefreshCookie.Clear(HttpContext);
+        return NoContent();
+    }
+
+    // POST /api/auth/forgot-password { email } -> 202 always (a link is emailed when the account exists)
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await passwords.SendResetLinkAsync(request, cancellationToken);
+        return Accepted();
+    }
+
+    // POST /api/auth/reset-password { token, newPassword } -> 204 ; 400 when the link is invalid or expired
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await passwords.ResetAsync(request, cancellationToken);
+        return NoContent();
     }
 
     private AuthResponse Deliver(AuthResponse response)

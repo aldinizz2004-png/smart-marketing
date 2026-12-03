@@ -175,7 +175,8 @@
       "submit": "Log in",
       "wrong": "Wrong email or password",
       "noAccount": "No account yet?",
-      "toRegister": "Create one"
+      "toRegister": "Create one",
+      "forgot": "Forgot your password?"
     },
     "register": {
       "title": "Create your account",
@@ -184,6 +185,26 @@
       "haveAccount": "Already have an account?",
       "toLogin": "Log in",
       "agree": "By creating an account, you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Write the email you sign in with. We will send you a link to choose a new password.",
+      "submit": "Send the link",
+      "sentTitle": "Check your email",
+      "sent": "If {{email}} has an account, a link is on its way.",
+      "sentHint": "The link works for one hour. Not there? Check the spam folder, or ask again in a few minutes.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "You will sign in with it from now on.",
+      "newPassword": "New password",
+      "confirm": "Write it again",
+      "submit": "Save the new password",
+      "done": "Password changed. Sign in with the new one.",
+      "badLink": "This link no longer works",
+      "badLinkHint": "Links work once, for one hour. Ask for a new one.",
+      "askAgain": "Send me a new link"
     }
   },
   "validation": {
@@ -196,7 +217,8 @@
     "paymentReference": "Enter the reference (at least 3 characters)",
     "number": "Enter a valid number",
     "endBeforeStart": "The end is before the start",
-    "percent": "Enter a percentage between 0 and 100"
+    "percent": "Enter a percentage between 0 and 100",
+    "passwordsDiffer": "The two passwords are not the same"
   },
   "errors": {
     "unexpected": "Something went wrong",
@@ -1437,7 +1459,13 @@
       "sessionsSubtitle": "Lost a phone or signed in on someone else's computer? Sign out everywhere, then sign in again here.",
       "logoutAll": "Sign out of all devices",
       "logoutAllConfirm": "Sign out of all devices?",
-      "logoutAllDescription": "You will be signed out here too, and need to sign in again."
+      "logoutAllDescription": "You will be signed out here too, and need to sign in again.",
+      "passwordTitle": "Password",
+      "passwordSubtitle": "Changing it signs out your other devices. You stay signed in here.",
+      "currentPassword": "Current password",
+      "changePassword": "Change password",
+      "passwordChanged": "Password changed",
+      "wrongPassword": "The current password is wrong"
     }
   },
   "legal": {

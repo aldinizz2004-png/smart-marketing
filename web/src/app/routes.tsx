@@ -1,8 +1,10 @@
 ﻿import { Route, Routes } from 'react-router'
 import { PublicOnly, RequireAuth } from '@/auth/guards'
 import { RequireWorkspace } from '@/features/workspace/require-workspace'
+import { ForgotPasswordPage } from '@/pages/auth/forgot-password-page'
 import { LoginPage } from '@/pages/auth/login-page'
 import { RegisterPage } from '@/pages/auth/register-page'
+import { ResetPasswordPage } from '@/pages/auth/reset-password-page'
 import { CampaignDetailPage } from '@/pages/campaigns/campaign-detail-page'
 import { CampaignsPage } from '@/pages/campaigns/campaigns-page'
 import { CatalogPage } from '@/pages/catalog/catalog-page'
@@ -30,6 +32,8 @@ export function AppRoutes() {
       <Route path="welcome" element={<LandingPage />} />
       <Route path="login" element={<PublicOnly><LoginPage /></PublicOnly>} />
       <Route path="register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+      <Route path="forgot-password" element={<PublicOnly><ForgotPasswordPage /></PublicOnly>} />
+      <Route path="reset-password" element={<ResetPasswordPage />} />
       <Route path="privacy" element={<LegalPage doc="privacy" />} />
       <Route path="terms" element={<LegalPage doc="terms" />} />
       <Route path="data-deletion" element={<LegalPage doc="dataDeletion" />} />
