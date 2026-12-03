@@ -34,6 +34,12 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
             .IsUnique()
             .HasFilter("[PaymentReference] IS NOT NULL");
 
+        // One free trial per tenant, enforced by the database too.
+        builder.HasIndex(x => x.TenantId)
+            .IsUnique()
+            .HasFilter("[IsTrial] = 1")
+            .HasDatabaseName("UX_Subscriptions_OneTrialPerTenant");
+
         // Fast lookup of the subscription that currently grants access.
         builder.HasIndex(x => new { x.TenantId, x.StatusId, x.EndsAt });
     }

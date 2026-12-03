@@ -2655,6 +2655,12 @@ namespace SmartMarketingPlatform.Migrations
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("IsTrial")
+                        .HasColumnType("bit");
+
+                    b.Property<byte?>("LastReminderDays")
+                        .HasColumnType("tinyint");
+
                     b.Property<string>("PaymentReference")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -2691,6 +2697,11 @@ namespace SmartMarketingPlatform.Migrations
                         .HasFilter("[RenewedFromSubscriptionId] IS NOT NULL");
 
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Subscriptions_OneTrialPerTenant")
+                        .HasFilter("[IsTrial] = 1");
 
                     b.HasIndex("TenantId", "StatusId", "EndsAt");
 
