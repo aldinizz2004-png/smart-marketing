@@ -26,8 +26,8 @@ export function LandingFooter() {
         </nav>
         <p className="text-sm text-muted">{t('landing.footer.rights', { year: new Date().getFullYear() })}</p>
       </div>
-      <div className="mx-auto max-w-6xl border-t border-line px-4 py-5 sm:px-6">
-        <LegalLinks />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <LegalLinks className="border-t border-line py-5" />
       </div>
     </footer>
   )
