@@ -10,6 +10,14 @@ public sealed class SubscriptionPricingOptions
 
     public string Currency { get; init; } = "USD";
     public Dictionary<SubscriptionPlan, PlanOptions> Plans { get; init; } = new();
+    public TrialOptions Trial { get; init; } = new();
+}
+
+// Every new account starts with this free period; 0 days turns the trial off.
+public sealed class TrialOptions
+{
+    public int Days { get; init; } = 30;
+    public SubscriptionPlan Plan { get; init; } = SubscriptionPlan.Basic;
 }
 
 public sealed class PlanOptions
