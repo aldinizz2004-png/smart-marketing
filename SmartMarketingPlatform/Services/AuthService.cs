@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SmartMarketingPlatform.Common.Auth;
 using SmartMarketingPlatform.Common.Errors;
+using SmartMarketingPlatform.Common.Options;
 using SmartMarketingPlatform.Data;
 using SmartMarketingPlatform.Data.Seed;
 using SmartMarketingPlatform.DTOs.Auth;
@@ -16,6 +17,7 @@ public sealed class AuthService(
     IPasswordHasher<AppUser> passwordHasher,
     ITokenService tokens,
     IOptions<JwtOptions> jwtOptions,
+    IOptions<SubscriptionPricingOptions> pricing,
     IHttpContextAccessor httpContext,
     TimeProvider clock,
     ILogger<AuthService> logger) : IAuthService
@@ -55,7 +57,12 @@ public sealed class AuthService(
             StatusId = StatusIds.Membership.Active
         });
 
-        // User, tenant, membership and the first refresh token are saved in one transaction.
+        // A new account can use the platform at once, for free, before choosing a paid plan.
+        var trial = pricing.Value.Trial;
+        if (trial.Days > 0)
+            db.Subscriptions.Add(Subscription.NewTrial(tenant.Id, trial.Plan, trial.Days, pricing.Value.Currency, clock.GetUtcNow()));
+
+        // User, tenant, membership, trial and the first refresh token are saved in one transaction.
         return await IssueAsync(user, tenant, MembershipRole.Owner, familyId: Guid.NewGuid(), replaces: null, cancellationToken);
     }
 

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SmartMarketingPlatform.Common.Auth;
 using SmartMarketingPlatform.Common.Errors;
+using SmartMarketingPlatform.Common.Options;
 using SmartMarketingPlatform.Common.Statuses;
 using SmartMarketingPlatform.Data;
 using SmartMarketingPlatform.DTOs.Account;
@@ -8,7 +10,7 @@ using SmartMarketingPlatform.Entities;
 
 namespace SmartMarketingPlatform.Services;
 
-public sealed class AccountService(MarketingDbContext db, ICurrentUser currentUser, StatusCatalog statuses) : IAccountService
+public sealed class AccountService(MarketingDbContext db, ICurrentUser currentUser, StatusCatalog statuses, IOptions<AppOptions> appOptions) : IAccountService
 {
     public async Task<MeResponse> GetMeAsync(CancellationToken cancellationToken)
         => ToResponse(await LoadUserAsync(cancellationToken));
@@ -42,5 +44,6 @@ public sealed class AccountService(MarketingDbContext db, ICurrentUser currentUs
         user.Memberships
             .OrderBy(m => m.JoinedAt)
             .Select(m => new MembershipResponse(m.TenantId, m.Tenant.Name, m.Role, statuses.Describe(m.StatusId), m.JoinedAt))
-            .ToList());
+            .ToList(),
+        appOptions.Value.IsPlatformAdmin(user.Email));
 }

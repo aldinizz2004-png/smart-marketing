@@ -10,7 +10,8 @@ public sealed record MeResponse(
     string PreferredLanguage,
     DateTimeOffset CreatedAt,
     Guid CurrentTenantId,
-    IReadOnlyList<MembershipResponse> Memberships);
+    IReadOnlyList<MembershipResponse> Memberships,
+    bool IsPlatformAdmin = false);
 
 public sealed record MembershipResponse(
     Guid TenantId,

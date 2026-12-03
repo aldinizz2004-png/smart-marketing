@@ -1,6 +1,7 @@
 ﻿import { Route, Routes } from 'react-router'
 import { PublicOnly, RequireAuth } from '@/auth/guards'
 import { RequireWorkspace } from '@/features/workspace/require-workspace'
+import { AdminSubscriptionsPage } from '@/pages/admin/admin-subscriptions-page'
 import { ForgotPasswordPage } from '@/pages/auth/forgot-password-page'
 import { LoginPage } from '@/pages/auth/login-page'
 import { RegisterPage } from '@/pages/auth/register-page'
@@ -38,6 +39,7 @@ export function AppRoutes() {
       <Route path="terms" element={<LegalPage doc="terms" />} />
       <Route path="data-deletion" element={<LegalPage doc="dataDeletion" />} />
       <Route path="onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+      <Route path="admin/subscriptions" element={<RequireAuth><AdminSubscriptionsPage /></RequireAuth>} />
       <Route element={<RequireAuth><RequireWorkspace><AppShell /></RequireWorkspace></RequireAuth>}>
         <Route index element={<HomePage />} />
         <Route path="businesses/new" element={<NewBusinessPage />} />

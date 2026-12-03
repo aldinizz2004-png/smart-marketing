@@ -8,4 +8,5 @@ public static class Policies
     public const string CanEdit = "CanEdit";                       // Owner, Admin or Editor (business content)
     public const string CanReview = "CanReview";                   // Owner, Admin or Reviewer (approve content)
     public const string ActiveSubscription = "ActiveSubscription"; // the tenant has a paid period running now
+    public const string PlatformAdmin = "PlatformAdmin";           // staff of the company running the platform (App:PlatformAdminEmails)
 }

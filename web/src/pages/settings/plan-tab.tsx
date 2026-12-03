@@ -16,7 +16,9 @@ import { Select } from '@/components/ui/select'
 import { SectionSpinner, Spinner } from '@/components/ui/spinner'
 import { useToast } from '@/components/ui/toast-context'
 import { useAiUsage, useRenameTenant } from '@/features/settings/api'
-import { useCancelSubscription, useSubscriptions, type Subscription } from '@/features/subscription/api'
+import { daysLeft, useCancelSubscription, useCreateSubscription, useSubscriptions, type Subscription } from '@/features/subscription/api'
+import { AwaitingPayment } from '@/features/subscription/payment-form'
+import { PlanPicker } from '@/features/subscription/plan-picker'
 import { useWorkspace } from '@/features/workspace/workspace-context'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 
@@ -77,15 +79,19 @@ function SubscriptionCard() {
   const session = useSession()
   const { tenant } = useWorkspace()
   const subscriptions = useSubscriptions()
+  const create = useCreateSubscription()
   const cancel = useCancelSubscription()
   const [canceling, setCanceling] = useState<Subscription | null>(null)
+  const [choosing, setChoosing] = useState(false)
   const canOwn = can(session.tenant.role, 'owner')
   const current = tenant.currentSubscription
+  const pending = subscriptions.data?.items?.find((s) => s.status?.code === 'Pending')
+  const left = current ? daysLeft(current) : 0
 
   const confirmCancel = () => {
     if (!canceling?.id) return
     cancel.mutate(canceling.id, {
-      onSuccess: () => toast.success(t('settings.plan.canceled')),
+      onSuccess: () => toast.success(t('settings.plan.requestCanceled')),
       onError: (e) => toast.error(e),
       onSettled: () => setCanceling(null),
     })
@@ -97,17 +103,49 @@ function SubscriptionCard() {
       {current ? (
         <div className="space-y-2 rounded-2xl bg-brand-100/60 p-4 dark:bg-brand-900/40">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg font-bold">{t(`plans.names.${current.plan ?? 'Basic'}`)}</p>
+            <p className="text-lg font-bold">
+              {current.isTrial ? t('settings.plan.trial') : t(`plans.names.${current.plan ?? 'Basic'}`)}
+            </p>
             <StatusBadge status={current.status} />
           </div>
           <p className="text-sm">{t('plans.period', { from: formatDate(current.startsAt, i18n.language), to: formatDate(current.endsAt, i18n.language) })}</p>
+          <p className={left <= 7 ? 'text-sm font-semibold text-amber-800 dark:text-sun-300' : 'text-sm text-muted'}>
+            {t('settings.plan.daysLeft', { count: left })}
+          </p>
           <p className="text-sm text-muted">{t('plans.features.postsPerDay', { count: current.maxPostsPerDay ?? 0 })}</p>
-          {canOwn && current.status?.code === 'Active' && (
-            <Button variant="secondary" size="sm" onClick={() => setCanceling(current)}>{t('settings.plan.cancel')}</Button>
-          )}
         </div>
       ) : (
         <p className="text-sm text-muted">{t('settings.plan.none')}</p>
+      )}
+
+      {canOwn && pending && (
+        <div className="space-y-3">
+          <h3 className="font-semibold">{t('settings.plan.requestTitle')}</h3>
+          <AwaitingPayment subscription={pending} changing={cancel.isPending} onChangePlan={() => setCanceling(pending)} />
+        </div>
+      )}
+
+      {canOwn && !pending && (
+        choosing ? (
+          <div className="space-y-3 border-t border-line pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">{t('settings.plan.chooseTitle')}</h3>
+              <Button variant="ghost" size="sm" onClick={() => setChoosing(false)}>{t('common.cancel')}</Button>
+            </div>
+            {current && !current.isTrial && <p className="text-sm text-muted">{t('settings.plan.renewHint')}</p>}
+            <PlanPicker
+              currentPlan={current?.isTrial ? null : current?.plan}
+              busyPlan={create.isPending ? create.variables?.plan : null}
+              onChoose={(plan, duration) =>
+                create.mutate({ plan, duration }, { onSuccess: () => setChoosing(false), onError: (e) => toast.error(e) })
+              }
+            />
+          </div>
+        ) : (
+          <Button variant={current?.isTrial || left <= 7 ? 'primary' : 'secondary'} onClick={() => setChoosing(true)}>
+            {current && !current.isTrial ? t('settings.plan.renewOrChange') : t('settings.plan.choosePlan')}
+          </Button>
+        )
       )}
 
       <div>
@@ -120,8 +158,8 @@ function SubscriptionCard() {
           <ul className="divide-y divide-line rounded-2xl border border-line">
             {(subscriptions.data.items ?? []).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
-                <span className="font-semibold">{t(`plans.names.${s.plan ?? 'Basic'}`)}</span>
-                <span className="text-muted">{t(`plans.durations.${s.duration ?? 'OneMonth'}`)}</span>
+                <span className="font-semibold">{s.isTrial ? t('settings.plan.trial') : t(`plans.names.${s.plan ?? 'Basic'}`)}</span>
+                {!s.isTrial && <span className="text-muted">{t(`plans.durations.${s.duration ?? 'OneMonth'}`)}</span>}
                 <span className="text-muted">{formatDate(s.startsAt, i18n.language)}</span>
                 <span className="ms-auto font-semibold" dir="ltr">{formatMoney(s.price ?? 0, s.currency ?? 'USD', i18n.language)}</span>
                 <StatusBadge status={s.status} />
@@ -135,9 +173,9 @@ function SubscriptionCard() {
         open={!!canceling}
         danger
         busy={cancel.isPending}
-        title={t('settings.plan.cancelTitle')}
-        description={t('settings.plan.cancelHint')}
-        confirmLabel={t('settings.plan.cancel')}
+        title={t('settings.plan.cancelRequestTitle')}
+        description={t('settings.plan.cancelRequestHint')}
+        confirmLabel={t('settings.plan.cancelRequest')}
         onConfirm={confirmCancel}
         onClose={() => setCanceling(null)}
       />

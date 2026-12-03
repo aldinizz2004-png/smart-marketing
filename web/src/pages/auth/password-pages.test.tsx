@@ -21,7 +21,7 @@ describe('forgot password', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'نسيت كلمة المرور؟' }))
 
-    expect(await screen.findByRole('button', { name: 'ابعت الرابط' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'أرسل الرابط' })).toBeInTheDocument()
   })
 
   it('sends the email and says the same thing whether or not it has an account', async () => {
@@ -30,9 +30,9 @@ describe('forgot password', () => {
     renderAt(<AppRoutes />, '/forgot-password')
 
     await userEvent.type(screen.getByLabelText('البريد الإلكتروني'), 'sara@test.local')
-    await userEvent.click(screen.getByRole('button', { name: 'ابعت الرابط' }))
+    await userEvent.click(screen.getByRole('button', { name: 'أرسل الرابط' }))
 
-    expect(await screen.findByText('إذا في حساب على sara@test.local، الرابط بالطريق.')).toBeInTheDocument()
+    expect(await screen.findByText('إذا كان هناك حساب على sara@test.local، فالرابط في طريقه إليك.')).toBeInTheDocument()
     expect(calls[0]?.body).toEqual({ email: 'sara@test.local' })
   })
 
@@ -42,7 +42,7 @@ describe('forgot password', () => {
     renderAt(<AppRoutes />, '/forgot-password')
 
     await userEvent.type(screen.getByLabelText('البريد الإلكتروني'), 'not-an-email')
-    await userEvent.click(screen.getByRole('button', { name: 'ابعت الرابط' }))
+    await userEvent.click(screen.getByRole('button', { name: 'أرسل الرابط' }))
 
     expect(await screen.findByText('اكتب بريداً إلكترونياً صحيحاً')).toBeInTheDocument()
     expect(calls).toHaveLength(0)
@@ -56,10 +56,10 @@ describe('reset password', () => {
     renderAt(<AppRoutes />, '/reset-password?token=abc%2B1')
 
     await userEvent.type(screen.getByLabelText('كلمة المرور الجديدة'), 'newpass12')
-    await userEvent.type(screen.getByLabelText('اكتبها مرة ثانية'), 'newpass12')
+    await userEvent.type(screen.getByLabelText('اكتبها مرة أخرى'), 'newpass12')
     await userEvent.click(screen.getByRole('button', { name: 'احفظ كلمة المرور الجديدة' }))
 
-    expect(await screen.findByText('تغيّرت كلمة المرور. سجّل الدخول بالجديدة.')).toBeInTheDocument()
+    expect(await screen.findByText('تم تغيير كلمة المرور. سجّل الدخول بالجديدة.')).toBeInTheDocument()
     expect(calls[0]?.body).toEqual({ token: 'abc+1', newPassword: 'newpass12' })
   })
 
@@ -69,10 +69,10 @@ describe('reset password', () => {
     renderAt(<AppRoutes />, '/reset-password?token=abc')
 
     await userEvent.type(screen.getByLabelText('كلمة المرور الجديدة'), 'newpass12')
-    await userEvent.type(screen.getByLabelText('اكتبها مرة ثانية'), 'newpass13')
+    await userEvent.type(screen.getByLabelText('اكتبها مرة أخرى'), 'newpass13')
     await userEvent.click(screen.getByRole('button', { name: 'احفظ كلمة المرور الجديدة' }))
 
-    expect(await screen.findByText('كلمتا المرور مش متطابقتين')).toBeInTheDocument()
+    expect(await screen.findByText('كلمتا المرور غير متطابقتين')).toBeInTheDocument()
     expect(calls).toHaveLength(0)
   })
 
@@ -84,11 +84,11 @@ describe('reset password', () => {
     renderAt(<AppRoutes />, '/reset-password?token=old')
 
     await userEvent.type(screen.getByLabelText('كلمة المرور الجديدة'), 'newpass12')
-    await userEvent.type(screen.getByLabelText('اكتبها مرة ثانية'), 'newpass12')
+    await userEvent.type(screen.getByLabelText('اكتبها مرة أخرى'), 'newpass12')
     await userEvent.click(screen.getByRole('button', { name: 'احفظ كلمة المرور الجديدة' }))
 
-    expect(await screen.findByText('هذا الرابط ما عاد يشتغل')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'ابعتلي رابط جديد' })).toHaveAttribute('href', '/forgot-password')
+    expect(await screen.findByText('هذا الرابط لم يعد صالحاً')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'أرسل لي رابطاً جديداً' })).toHaveAttribute('href', '/forgot-password')
   })
 
   it('says the link is broken when it has no token', async () => {
@@ -96,7 +96,7 @@ describe('reset password', () => {
     fakeApi([])
     renderAt(<AppRoutes />, '/reset-password')
 
-    expect(await screen.findByText('هذا الرابط ما عاد يشتغل')).toBeInTheDocument()
+    expect(await screen.findByText('هذا الرابط لم يعد صالحاً')).toBeInTheDocument()
   })
 })
 
@@ -112,10 +112,10 @@ describe('change password', () => {
 
     await userEvent.type(await screen.findByLabelText('كلمة المرور الحالية'), 'oldpass12')
     await userEvent.type(screen.getByLabelText('كلمة المرور الجديدة'), 'newpass12')
-    await userEvent.type(screen.getByLabelText('اكتبها مرة ثانية'), 'newpass12')
+    await userEvent.type(screen.getByLabelText('اكتبها مرة أخرى'), 'newpass12')
     await userEvent.click(screen.getByRole('button', { name: 'غيّر كلمة المرور' }))
 
-    expect(await screen.findByText('تغيّرت كلمة المرور')).toBeInTheDocument()
+    expect(await screen.findByText('تم تغيير كلمة المرور')).toBeInTheDocument()
     expect(calls.find((c) => c.url === '/api/auth/change-password')?.body).toEqual({ currentPassword: 'oldpass12', newPassword: 'newpass12' })
     expect(calls.find((c) => c.url === '/api/auth/login')?.body).toEqual({ email: 'sara@test.local', password: 'newpass12', tenantId: 't1' })
     const state = sessionStore.get()
@@ -132,10 +132,10 @@ describe('change password', () => {
 
     await userEvent.type(await screen.findByLabelText('كلمة المرور الحالية'), 'wrong123')
     await userEvent.type(screen.getByLabelText('كلمة المرور الجديدة'), 'newpass12')
-    await userEvent.type(screen.getByLabelText('اكتبها مرة ثانية'), 'newpass12')
+    await userEvent.type(screen.getByLabelText('اكتبها مرة أخرى'), 'newpass12')
     await userEvent.click(screen.getByRole('button', { name: 'غيّر كلمة المرور' }))
 
-    expect(await screen.findByText('كلمة المرور الحالية غلط')).toBeInTheDocument()
+    expect(await screen.findByText('كلمة المرور الحالية غير صحيحة')).toBeInTheDocument()
     await waitFor(() => expect(sessionStore.get().status).toBe('authenticated'))
   })
 })

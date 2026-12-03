@@ -7,6 +7,7 @@ using SmartMarketingPlatform.Common.Businesses;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SmartMarketingPlatform.Common.Ai;
@@ -82,7 +83,10 @@ builder.Services.AddAuthorizationBuilder()
         nameof(MembershipRole.Owner), nameof(MembershipRole.Admin), nameof(MembershipRole.Editor)))
     .AddPolicy(Policies.CanReview, p => p.RequireRole(
         nameof(MembershipRole.Owner), nameof(MembershipRole.Admin), nameof(MembershipRole.Reviewer)))
-    .AddPolicy(Policies.ActiveSubscription, p => p.RequireAuthenticatedUser().AddRequirements(new SubscriptionRequirement()));
+    .AddPolicy(Policies.ActiveSubscription, p => p.RequireAuthenticatedUser().AddRequirements(new SubscriptionRequirement()))
+    .AddPolicy(Policies.PlatformAdmin, p => p.RequireAuthenticatedUser().RequireAssertion(context =>
+        context.Resource is HttpContext http
+        && http.RequestServices.GetRequiredService<IOptions<AppOptions>>().Value.IsPlatformAdmin(context.User.FindFirst(AppClaims.Email)?.Value)));
 
 builder.Services.AddScoped<IAuthorizationHandler, SubscriptionRequirementHandler>();              // reads the DB per request
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>();   // 402
@@ -146,6 +150,9 @@ builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPlanLimits, PlanLimits>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddScoped<IAdminSubscriptionService, AdminSubscriptionService>();
+builder.Services.AddScoped<ISubscriptionReminderService, SubscriptionReminderService>();
+builder.Services.AddHostedService<SubscriptionReminderWorker>();
 builder.Services.AddScoped<ITenantService, TenantService>();
 
 builder.Services.AddScoped<IBusinessAccess, BusinessAccess>();
