@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, LogOut, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { logout } from '@/auth/auth-api'
 import { useSession } from '@/auth/use-session'
+import { useMe } from '@/features/subscription/api'
 import { initials } from '@/lib/initials'
 
 export function UserMenu() {
@@ -14,6 +15,7 @@ export function UserMenu() {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const me = useMe(open)
 
   useEffect(() => {
     if (!open) return
@@ -77,6 +79,20 @@ export function UserMenu() {
             <UserRound className="size-4" aria-hidden />
             {t('nav.profile')}
           </button>
+          {me.data?.isPlatformAdmin && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                navigate('/admin/subscriptions')
+              }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm hover:bg-surface-2"
+            >
+              <ShieldCheck className="size-4" aria-hidden />
+              {t('admin.title')}
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"
