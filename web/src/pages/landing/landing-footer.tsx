@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Brand } from '@/app/layout/brand'
 import { useSessionState } from '@/auth/use-session'
+import { LegalLinks } from '@/features/legal/legal-links'
 
 export function LandingFooter() {
   const { t } = useTranslation()
@@ -24,6 +25,9 @@ export function LandingFooter() {
           </ul>
         </nav>
         <p className="text-sm text-muted">{t('landing.footer.rights', { year: new Date().getFullYear() })}</p>
+      </div>
+      <div className="mx-auto max-w-6xl border-t border-line px-4 py-5 sm:px-6">
+        <LegalLinks />
       </div>
     </footer>
   )

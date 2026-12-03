@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Brand } from '@/app/layout/brand'
 import { LanguageToggle } from '@/app/layout/language-toggle'
+import { LegalLinks } from '@/features/legal/legal-links'
 
 const highlights = [
   { icon: Sparkles, key: 'auth.highlights.ai' },
@@ -24,6 +25,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           <p className="mt-2 text-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>
+        <LegalLinks className="mx-auto w-full max-w-md" />
       </section>
 
       <aside className="relative hidden overflow-hidden night p-12 lg:flex lg:flex-col lg:justify-center">

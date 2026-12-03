@@ -182,7 +182,8 @@
       "subtitle": "One minute and you are marketing your shop.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
-      "toLogin": "Log in"
+      "toLogin": "Log in",
+      "agree": "By creating an account, you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>."
     }
   },
   "validation": {

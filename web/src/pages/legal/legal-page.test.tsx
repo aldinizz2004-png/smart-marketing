@@ -41,6 +41,22 @@ describe('legal pages', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'What we delete' })).toBeInTheDocument()
   })
 
+  it('asks for agreement when signing up', async () => {
+    signOut()
+    renderAt(<AppRoutes />, '/register')
+
+    expect(await screen.findByText(/بإنشائك حساباً/)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'شروط الاستخدام' })[0]).toHaveAttribute('href', '/terms')
+    expect(screen.getAllByRole('link', { name: 'سياسة الخصوصية' })[0]).toHaveAttribute('href', '/privacy')
+  })
+
+  it('links the documents from the landing page footer', async () => {
+    signOut()
+    renderAt(<AppRoutes />, '/welcome')
+
+    expect(await screen.findByRole('link', { name: 'حذف البيانات' })).toHaveAttribute('href', '/data-deletion')
+  })
+
   it('stays open for someone signed in', async () => {
     signIn()
     renderAt(<AppRoutes />, '/privacy')
