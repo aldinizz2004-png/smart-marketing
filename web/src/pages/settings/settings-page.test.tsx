@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '@/app/routes'
-import { activeSubscription, paged, workspaceRoutes } from '@/test/fixtures'
+import { activeSubscription, paged, plans, workspaceRoutes } from '@/test/fixtures'
 import { fakeApi, renderAt, signIn } from '@/test/render'
 
 const b = '/api/businesses/b1'
@@ -186,20 +186,48 @@ describe('settings page', () => {
     expect(await screen.findByText('الاحترافية', { selector: 'p' })).toBeInTheDocument()
     expect(await screen.findByText('كتابة نصوص')).toBeInTheDocument()
     expect(screen.getByText('30 مرة')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'إلغاء الاشتراك' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'جدّد أو غيّر الباقة' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'إلغاء الاشتراك' })).not.toBeInTheDocument()
   })
 
-  it('cancels the subscription after confirming', async () => {
+  it('asks for a renewal and shows how to pay', async () => {
     signIn('Owner')
-    const { calls } = fakeApi(routes([{ method: 'POST', path: '/api/tenant/subscriptions/s1/cancel', body: { ...activeSubscription, status: { code: 'Canceled' } } }]))
+    const request = { ...activeSubscription, id: 's2', plan: 'Business', status: { id: 301, code: 'Pending', text: 'بانتظار الدفع' }, grantsAccessNow: false }
+    let asked = false
+    const { calls } = fakeApi(routes([
+      { path: '/api/tenant/subscriptions', body: () => paged(asked ? [request, activeSubscription] : [activeSubscription]) },
+      { path: '/api/plans', body: plans },
+      { method: 'POST', path: '/api/tenant/subscriptions', status: 201, body: () => ((asked = true), request) },
+    ]))
     renderAt(<AppRoutes />, '/settings?tab=plan')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'إلغاء الاشتراك' }))
-    const dialog = await screen.findByRole('dialog', { name: 'إلغاء الاشتراك؟' })
-    await userEvent.click(within(dialog).getByRole('button', { name: 'إلغاء الاشتراك' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'جدّد أو غيّر الباقة' }))
+    expect(screen.getByText('تبدأ الباقة الجديدة عند انتهاء الحالية.')).toBeInTheDocument()
+    // The running plan (Pro) offers "renew"; the others offer "choose": Basic, then Business.
+    expect(screen.getByRole('button', { name: 'جدّد الباقة' })).toBeInTheDocument()
+    const choose = await screen.findAllByRole('button', { name: 'اختر الباقة' })
+    expect(choose).toHaveLength(2)
+    await userEvent.click(choose[1]!)
 
-    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/s1/cancel'))).toBe(true))
-    expect(await screen.findByText('تم إلغاء الاشتراك')).toBeInTheDocument()
+    expect(await screen.findByText('بانتظار دفعتك')).toBeInTheDocument()
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ plan: 'Business', duration: 'OneMonth' })
+  })
+
+  it('cancels a plan request that was not paid', async () => {
+    signIn('Owner')
+    const request = { ...activeSubscription, id: 's2', status: { id: 301, code: 'Pending', text: 'بانتظار الدفع' }, grantsAccessNow: false }
+    const { calls } = fakeApi(routes([
+      { path: '/api/tenant/subscriptions', body: paged([request, activeSubscription]) },
+      { method: 'POST', path: '/api/tenant/subscriptions/s2/cancel', body: { ...request, status: { code: 'Canceled' } } },
+    ]))
+    renderAt(<AppRoutes />, '/settings?tab=plan')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'تغيير الباقة' }))
+    const dialog = await screen.findByRole('dialog', { name: 'إلغاء طلب الباقة؟' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'ألغِ الطلب' }))
+
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/s2/cancel'))).toBe(true))
+    expect(await screen.findByText('تم إلغاء الطلب')).toBeInTheDocument()
   })
 
   it('lists connected accounts and disconnects one', async () => {
