@@ -90,9 +90,9 @@ function Requests() {
               <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                 <div className="min-w-48 flex-1">
                   <p dir="auto" className="font-semibold [overflow-wrap:anywhere]">{s.tenantName}</p>
-                  <p className="text-sm text-muted [overflow-wrap:anywhere]">
-                    {s.ownerName && <span dir="auto">{s.ownerName} · </span>}
-                    <span dir="ltr">{s.ownerEmail}</span>
+                  <p className="flex flex-wrap gap-x-3 text-sm text-muted [overflow-wrap:anywhere]">
+                    {s.ownerName && <bdi>{s.ownerName}</bdi>}
+                    <bdi dir="ltr">{s.ownerEmail}</bdi>
                   </p>
                 </div>
                 <div className="text-sm">
