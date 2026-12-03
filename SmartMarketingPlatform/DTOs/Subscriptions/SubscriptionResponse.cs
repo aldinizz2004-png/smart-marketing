@@ -16,6 +16,25 @@ public sealed record SubscriptionResponse(
     Guid? RenewedFromSubscriptionId,
     DateTimeOffset? CanceledAt,
     bool GrantsAccessNow,
+    DateTimeOffset CreatedAt,
+    bool IsTrial = false);
+
+// The platform admin's view of a subscription request: who asked and what they owe.
+public sealed record AdminSubscriptionResponse(
+    Guid Id,
+    Guid TenantId,
+    string TenantName,
+    string? OwnerName,
+    string? OwnerEmail,
+    SubscriptionPlan Plan,
+    SubscriptionDuration Duration,
+    decimal Price,
+    string Currency,
+    StatusInfo Status,
+    bool IsTrial,
+    string? PaymentReference,
+    DateTimeOffset StartsAt,
+    DateTimeOffset EndsAt,
     DateTimeOffset CreatedAt);
 
 // GET /api/plans: what each plan allows and costs (for the pricing page).

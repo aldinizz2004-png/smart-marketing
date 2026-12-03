@@ -50,16 +50,19 @@ public class SubscriptionsController(ISubscriptionService subscriptions) : Contr
         return CreatedAtAction(nameof(GetById), new { id = subscription.Id }, subscription);
     }
 
-    // POST /api/tenant/subscriptions/{id}/activate -> payment confirmed, Pending -> Active
-    [HttpPost("{id}/activate")]
+    // POST /api/tenant/subscriptions/trial -> 201 the free trial, once per account
+    // (activating a paid plan is done by a platform admin: POST /api/admin/subscriptions/{id}/activate)
+    [HttpPost("trial")]
     [Authorize(Policy = Policies.TenantOwner)]
-    [ProducesResponseType<SubscriptionResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<SubscriptionResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<SubscriptionResponse>> Activate(Guid id, ActivateSubscriptionRequest request, CancellationToken cancellationToken)
-        => Ok(await subscriptions.ActivateAsync(id, request, cancellationToken));
+    public async Task<ActionResult<SubscriptionResponse>> StartTrial(CancellationToken cancellationToken)
+    {
+        var subscription = await subscriptions.StartTrialAsync(cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = subscription.Id }, subscription);
+    }
 
     // POST /api/tenant/subscriptions/{id}/cancel -> Pending -> Canceled
     [HttpPost("{id}/cancel")]

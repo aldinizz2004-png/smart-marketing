@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SmartMarketingPlatform.Common.Auth;
 using SmartMarketingPlatform.Common.Errors;
+using SmartMarketingPlatform.Common.Notifications;
 using SmartMarketingPlatform.Common.Options;
 using SmartMarketingPlatform.Common.Pagination;
 using SmartMarketingPlatform.Common.Statuses;
@@ -15,15 +16,20 @@ using SmartMarketingPlatform.Enums;
 namespace SmartMarketingPlatform.Services;
 
 // Life cycle: Pending (created, waiting for payment) -> Active (paid) ; Pending -> Canceled.
-// A renewal is created while a period is still running and starts when that period ends.
+// A new account starts with an Active free trial. Only a platform admin marks a period as paid
+// (AdminSubscriptionService): a customer can ask for a plan, never activate it themselves.
+// A renewal is created while a paid period is still running and starts when that period ends.
 // Access is decided by time (Subscription.GrantsAccessAt), so no job is needed to "start" a renewal.
 public sealed class SubscriptionService(
     MarketingDbContext db,
     ICurrentUser currentUser,
     StatusCatalog statuses,
     IOptions<SubscriptionPricingOptions> pricing,
+    IOptions<AppOptions> appOptions,
     IPlanLimits planLimits,
-    TimeProvider clock) : ISubscriptionService
+    IEmailSender email,
+    TimeProvider clock,
+    ILogger<SubscriptionService> logger) : ISubscriptionService
 {
     public async Task<PagedResult<SubscriptionResponse>> GetHistoryAsync(PageQuery page, CancellationToken cancellationToken)
     {
@@ -49,6 +55,31 @@ public sealed class SubscriptionService(
         return current is null ? null : ToResponse(current, now);
     }
 
+    public async Task<SubscriptionResponse> StartTrialAsync(CancellationToken cancellationToken)
+    {
+        var trial = pricing.Value.Trial;
+        if (trial.Days <= 0)
+            throw new BadRequestException("Free trials are not offered.");
+
+        // Only for an account that never had a trial or a paid period.
+        if (await TenantSubscriptions().AnyAsync(s => s.IsTrial || s.StatusId == StatusIds.Subscription.Active, cancellationToken))
+            throw new ConflictException("This account already used its free trial.");
+
+        var now = clock.GetUtcNow();
+        var subscription = Subscription.NewTrial(currentUser.TenantId, trial.Plan, trial.Days, pricing.Value.Currency, now);
+        db.Subscriptions.Add(subscription);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Two clicks at once: the unique index lets only one trial in.
+            throw new ConflictException("This account already used its free trial.");
+        }
+        return ToResponse(subscription, now);
+    }
+
     public async Task<SubscriptionResponse> CreateAsync(CreateSubscriptionRequest request, CancellationToken cancellationToken)
     {
         var plan = request.Plan ?? SubscriptionPlan.Basic;
@@ -57,16 +88,17 @@ public sealed class SubscriptionService(
             throw new BadRequestException($"No price is configured for the {plan} plan for {duration}.");
 
         if (await TenantSubscriptions().AnyAsync(s => s.StatusId == StatusIds.Subscription.Pending, cancellationToken))
-            throw new ConflictException("A subscription is already awaiting payment. Activate or cancel it first.");
+            throw new ConflictException("A subscription is already awaiting payment. Wait for it to be confirmed, or cancel it first.");
 
         // If a paid period is still running (or waiting to start), the new one is its renewal.
+        // A free trial is not renewed: a paid plan replaces it as soon as it is paid.
         var now = clock.GetUtcNow();
         var latestPaid = await TenantSubscriptions()
-            .Where(s => s.StatusId == StatusIds.Subscription.Active && s.EndsAt > now)
+            .Where(s => s.StatusId == StatusIds.Subscription.Active && !s.IsTrial && s.EndsAt > now)
             .OrderByDescending(s => s.EndsAt)
             .FirstOrDefaultAsync(cancellationToken);
 
-        var startsAt = latestPaid?.EndsAt ?? now;   // final dates for a fresh one are set on activation
+        var startsAt = latestPaid?.EndsAt ?? now;   // final dates are set on activation
         var subscription = new Subscription
         {
             TenantId = currentUser.TenantId,
@@ -82,38 +114,7 @@ public sealed class SubscriptionService(
 
         db.Subscriptions.Add(subscription);
         await db.SaveChangesAsync(cancellationToken);
-        return ToResponse(subscription, now);
-    }
-
-    public async Task<SubscriptionResponse> ActivateAsync(Guid id, ActivateSubscriptionRequest request, CancellationToken cancellationToken)
-    {
-        var subscription = await LoadAsync(id, cancellationToken);
-        if (subscription.StatusId != StatusIds.Subscription.Pending)
-            throw new ConflictException("Only a subscription that is awaiting payment can be activated.");
-
-        var reference = request.PaymentReference!.Trim();
-        if (await db.Subscriptions.AnyAsync(s => s.PaymentReference == reference, cancellationToken))
-            throw new ConflictException("This payment reference was already used.");
-
-        // A renewal starts when the period it renews ends (or now, if that already passed).
-        // A fresh subscription starts at the moment of payment.
-        var now = clock.GetUtcNow();
-        var startsAt = now;
-        if (subscription.RenewedFromSubscriptionId is { } previousId)
-        {
-            var previousEndsAt = await db.Subscriptions
-                .Where(s => s.Id == previousId)
-                .Select(s => s.EndsAt)
-                .FirstAsync(cancellationToken);
-            if (previousEndsAt > now) startsAt = previousEndsAt;
-        }
-
-        subscription.StartsAt = startsAt;
-        subscription.EndsAt = Subscription.CalculateEndsAt(startsAt, subscription.Duration);
-        subscription.PaymentReference = reference;
-        subscription.StatusId = StatusIds.Subscription.Active;
-
-        await db.SaveChangesAsync(cancellationToken);
+        await NotifyAdminsAsync(subscription, cancellationToken);
         return ToResponse(subscription, now);
     }
 
@@ -121,7 +122,7 @@ public sealed class SubscriptionService(
     {
         var subscription = await LoadAsync(id, cancellationToken);
 
-        // A paid period is cancelled through a refund with the payment provider, not here.
+        // A paid period is cancelled through a refund, not here.
         if (subscription.StatusId != StatusIds.Subscription.Pending)
             throw new ConflictException("Only a subscription that is awaiting payment can be canceled.");
 
@@ -136,6 +137,36 @@ public sealed class SubscriptionService(
         return ToResponse(subscription, now);
     }
 
+    public IReadOnlyList<PlanResponse> GetPlans() => pricing.Value.Plans
+        .OrderBy(p => p.Key)
+        .Select(p => new PlanResponse(p.Key, p.Value.MaxPostsPerDay, pricing.Value.Currency, p.Value.Prices))
+        .ToList();
+
+    // The admins learn about a request right away, so the customer does not wait for someone to look.
+    private async Task NotifyAdminsAsync(Subscription subscription, CancellationToken cancellationToken)
+    {
+        var options = appOptions.Value;
+        if (options.PlatformAdminEmails.Length == 0)
+        {
+            logger.LogWarning("Subscription {Id} is waiting for payment, but no platform admin email is configured (App:PlatformAdminEmails).", subscription.Id);
+            return;
+        }
+        try
+        {
+            var tenantName = await db.Tenants.Where(t => t.Id == subscription.TenantId).Select(t => t.Name).FirstAsync(cancellationToken);
+            var ownerEmail = await db.TenantMemberships
+                .Where(m => m.TenantId == subscription.TenantId && m.Role == MembershipRole.Owner)
+                .Select(m => m.User.Email).FirstOrDefaultAsync(cancellationToken);
+            await email.SendAsync(SubscriptionEmails.NewRequest(options.PlatformAdminEmails, tenantName, ownerEmail,
+                subscription.Plan, subscription.Duration, subscription.Price, subscription.Currency,
+                $"{options.WebBaseUrl.TrimEnd('/')}/admin/subscriptions"), cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Could not email the platform admins about subscription {Id}.", subscription.Id);
+        }
+    }
+
     // Every query starts from the token's tenant.
     private IQueryable<Subscription> TenantSubscriptions() =>
         db.Subscriptions.Where(s => s.TenantId == currentUser.TenantId);
@@ -143,11 +174,6 @@ public sealed class SubscriptionService(
     private async Task<Subscription> LoadAsync(Guid id, CancellationToken cancellationToken) =>
         await TenantSubscriptions().FirstOrDefaultAsync(s => s.Id == id, cancellationToken)
         ?? throw new NotFoundException("Subscription not found.");
-
-    public IReadOnlyList<PlanResponse> GetPlans() => pricing.Value.Plans
-        .OrderBy(p => p.Key)
-        .Select(p => new PlanResponse(p.Key, p.Value.MaxPostsPerDay, pricing.Value.Currency, p.Value.Prices))
-        .ToList();
 
     private SubscriptionResponse ToResponse(Subscription s, DateTimeOffset now) => new(
         s.Id,
@@ -162,5 +188,6 @@ public sealed class SubscriptionService(
         s.RenewedFromSubscriptionId,
         s.CanceledAt,
         s.GrantsAccessAt(now),
-        s.CreatedAt);
+        s.CreatedAt,
+        s.IsTrial);
 }
