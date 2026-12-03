@@ -20,7 +20,7 @@ export function SocialAccountsList({ accounts, onDisconnect }: SocialAccountsLis
     <ul className="divide-y divide-line rounded-2xl border border-line">
       {accounts.map((account) => (
         <li key={account.id} className="flex flex-wrap items-center gap-3 p-4">
-          <span className="grid size-10 place-items-center rounded-xl bg-linear-to-br from-grape-400 to-coral-400 text-white">
+          <span className="grid size-10 place-items-center rounded-xl bg-surface-2 text-ink">
             <AtSign className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">

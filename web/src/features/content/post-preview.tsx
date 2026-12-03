@@ -19,9 +19,9 @@ export function PostPreview({ revision, platformCode }: { revision?: Revision | 
   const hashtags = (details.hashtags ?? []).filter((tag) => !revision?.body?.includes(tag))
 
   return (
-    <article aria-label={t('content.preview')} className="overflow-hidden rounded-3xl border border-line bg-surface shadow-lg">
+    <article aria-label={t('content.preview')} className="overflow-hidden rounded-3xl border border-line bg-surface">
       <header className="flex items-center gap-3 p-4">
-        <span className="grid size-10 place-items-center rounded-full bg-linear-to-br from-sun-400 to-coral-400 text-sm font-bold text-white">
+        <span className="grid size-10 place-items-center rounded-full bg-[var(--shop)] font-display text-sm font-bold text-[var(--shop-ink)]">
           {initials(business.name ?? '')}
         </span>
         <div className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ export function PostPreview({ revision, platformCode }: { revision?: Revision | 
         </div>
       ) : (
         details.visualIdea && (
-          <div className="mx-4 rounded-2xl bg-linear-to-br from-brand-100 to-sun-300/30 p-4 text-sm text-brand-900 dark:from-brand-900 dark:to-brand-800 dark:text-brand-100">
+          <div className="mx-4 rounded-2xl bg-surface-2 p-4 text-sm">
             <p className="text-xs font-semibold opacity-70">{t('content.visualIdea')}</p>
             <p className="mt-1" dir="auto">{details.visualIdea}</p>
           </div>

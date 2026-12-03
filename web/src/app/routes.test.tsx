@@ -11,7 +11,7 @@ describe('app routes', () => {
     fakeApi([...workspaceRoutes(), ...dashboardRoutes()])
     renderAt(<AppRoutes />)
 
-    expect(await screen.findByRole('heading', { level: 1, name: /أهلاً يا Sara/ })).toBeInTheDocument()
+    expect(await screen.findByText('أهلاً يا Sara')).toBeInTheDocument()
     const nav = screen.getAllByRole('navigation', { name: 'القائمة الرئيسية' })[0]!
     expect(within(nav).getByRole('link', { name: 'التعليقات' })).toHaveAttribute('href', '/comments')
   })
@@ -31,7 +31,7 @@ describe('app routes', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'التبديل إلى الإنجليزية' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: /Welcome, Sara/ })).toBeInTheDocument()
+    expect(await screen.findByText('Welcome, Sara')).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('ltr')
   })
 

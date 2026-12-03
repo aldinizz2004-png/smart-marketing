@@ -114,7 +114,7 @@ function MessageBubble({ message, language, timeZone }: { message: Message; lang
       <div
         className={cn(
           'max-w-[85%] rounded-2xl px-4 py-2.5 shadow-sm sm:max-w-[70%]',
-          inbound ? 'rounded-ss-sm bg-surface' : 'rounded-se-sm bg-linear-to-br from-brand-600 to-brand-500 text-white',
+          inbound ? 'rounded-ss-sm bg-surface' : 'rounded-se-sm bg-brand-700 text-white',
           failed && 'from-coral-500 to-coral-500',
         )}
       >

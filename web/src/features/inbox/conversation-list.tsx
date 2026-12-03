@@ -21,7 +21,7 @@ export function ConversationList({ items, selectedId, search }: { items: Convers
               aria-current={selectedId === c.id ? 'page' : undefined}
               className={cn('flex gap-3 p-4 transition-colors hover:bg-surface-2', selectedId === c.id && 'bg-brand-50 dark:bg-brand-900/40', closed && 'opacity-60')}
             >
-              <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-brand-500 to-brand-700 text-sm font-bold text-white">
+              <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-bold text-ink">
                 {initials(name)}
                 {waiting && <span className="absolute -top-0.5 -end-0.5 size-3 rounded-full border-2 border-surface bg-coral-500" aria-hidden />}
               </span>

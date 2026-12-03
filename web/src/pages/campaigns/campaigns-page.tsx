@@ -57,9 +57,9 @@ export function CampaignsPage() {
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {campaigns.data.items!.map((c) => (
             <li key={c.id}>
-              <Link to={`/campaigns/${c.id}`} className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <Link to={`/campaigns/${c.id}`} className="flex h-full flex-col gap-3 rounded-[20px] border border-line bg-surface p-5 hover:border-brand-500/50">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid size-11 place-items-center rounded-xl bg-linear-to-br from-coral-400 to-sun-400 text-white">
+                  <span className="grid size-11 place-items-center rounded-xl bg-surface-2 text-ink">
                     <Target className="size-5" aria-hidden />
                   </span>
                   <StatusBadge status={c.status} />

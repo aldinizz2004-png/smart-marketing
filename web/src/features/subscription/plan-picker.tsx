@@ -61,7 +61,7 @@ export function PlanPicker({ currentPlan, busyPlan, onChoose, disabled }: PlanPi
               key={name}
               className={cn(
                 'relative flex flex-col rounded-3xl border bg-surface p-6 shadow-sm',
-                look.popular ? 'border-sun-400 shadow-lg shadow-sun-500/15' : 'border-line',
+                look.popular ? 'border-sun-400' : 'border-line',
               )}
             >
               {look.popular && (
@@ -69,7 +69,7 @@ export function PlanPicker({ currentPlan, busyPlan, onChoose, disabled }: PlanPi
                   {t('plans.popular')}
                 </span>
               )}
-              <span className={cn('grid size-12 place-items-center rounded-2xl bg-linear-to-br text-white shadow-md', look.tone)}>
+              <span className={cn('grid size-12 place-items-center rounded-2xl bg-surface-2 text-ink')}>
                 <Icon className="size-6" aria-hidden />
               </span>
               <h3 className="mt-4 text-xl font-bold">{t(`plans.names.${name}`)}</h3>

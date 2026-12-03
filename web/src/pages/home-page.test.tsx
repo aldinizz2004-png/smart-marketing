@@ -27,7 +27,7 @@ describe('home page', () => {
     renderAt(<AppRoutes />)
 
     expect(await screen.findByRole('heading', { name: 'أكمل إعداد محلك' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'اربط حساب تواصل' })).toHaveAttribute('href', '/settings/accounts')
+    expect(screen.getByRole('link', { name: 'اربط حساب تواصل' })).toHaveAttribute('href', '/settings?tab=accounts')
   })
 
   it('lists the next scheduled posts', async () => {

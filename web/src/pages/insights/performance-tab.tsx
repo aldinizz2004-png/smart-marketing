@@ -41,7 +41,7 @@ function Breakdown({ kind, groups }: { kind: GroupKind; groups: PerformanceGroup
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                  <div className="h-full rounded-full bg-linear-to-r from-brand-600 to-lime-accent" style={{ width: `${best > 0 ? Math.max(4, (rate / best) * 100) : 0}%` }} />
+                  <div className="h-full rounded-full bg-brand-600" style={{ width: `${best > 0 ? Math.max(4, (rate / best) * 100) : 0}%` }} />
                 </div>
               </li>
             )

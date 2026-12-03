@@ -107,7 +107,7 @@ function Stepper({ current }: { current: Step }) {
             className={cn(
               'grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold',
               i < index && 'bg-brand-500 text-white',
-              i === index && 'bg-linear-to-br from-sun-400 to-coral-400 text-white shadow-md',
+              i === index && 'bg-sun-400 text-night',
               i > index && 'bg-surface-2 text-muted',
             )}
           >

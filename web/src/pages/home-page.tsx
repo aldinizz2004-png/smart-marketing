@@ -1,130 +1,268 @@
-import {
-  ArrowLeft, CalendarClock, CheckCircle2, Circle, FileText, Hourglass, MessageCircleWarning, MessagesSquare, Sparkles, type LucideIcon,
-} from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Circle, FileText, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useSession } from '@/auth/use-session'
+import { BrandMark } from '@/components/brand-mark'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card } from '@/components/ui/card'
-import { useAttentionCounts, useLatestReport, useSetupProgress, useUpcomingJobs, useWeekPerformance } from '@/features/dashboard/api'
+import {
+  useAttentionCounts, useCommentMix, useLatestReport, usePreviousWeekPerformance, useSetupProgress, useTopRecommendation, useUpcomingJobs,
+  useWeekPerformance,
+} from '@/features/dashboard/api'
+import { readPayload } from '@/features/insights/api'
 import { usePlatformName } from '@/features/platforms/api'
 import { useWorkspace } from '@/features/workspace/workspace-context'
 import { cn } from '@/lib/cn'
-import { formatDate, formatDateTime, formatNumber, formatPercent } from '@/lib/format'
+import { formatDate, formatNumber, formatPercent } from '@/lib/format'
 
 export function HomePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const session = useSession()
-  const { business } = useWorkspace()
+  const { business, businessId } = useWorkspace()
+  const week = useWeekPerformance(businessId)
+  const counts = useAttentionCounts(businessId)
   const firstName = (session.user.fullName ?? '').trim().split(/\s+/)[0]
+  const reach = week.data?.totals?.reach ?? 0
+  const waiting = counts.data ? counts.data.conversationsWaiting + counts.data.commentsToAnswer : 0
+
+  const headline = week.isPending
+    ? '…'
+    : reach > 0
+      ? t('home.headline.reach', { business: business.name, reach: formatNumber(reach, i18n.language) })
+      : t('home.headline.start')
+  const followUp = counts.isPending ? '' : waiting > 0 ? t('home.headline.waiting', { count: waiting }) : t('home.headline.clear')
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-800 via-brand-600 to-brand-400 p-6 text-white shadow-xl shadow-brand-700/25 md:p-10">
-        <div className="pointer-events-none absolute -top-16 -end-16 size-56 rounded-full bg-lime-accent/40 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-sun-400/30 blur-3xl" aria-hidden />
-        <div className="relative max-w-xl">
-          <p className="mb-3 inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold backdrop-blur">{business.name}</p>
-          <h1 className="text-3xl font-bold md:text-4xl">{firstName ? t('home.greetingName', { name: firstName }) : t('home.greeting')}</h1>
-          <p className="mt-3 text-lg text-brand-50/90">{t('home.intro')}</p>
-          <Link to="/content/new" className={cn(buttonVariants({ variant: 'sun', size: 'lg' }), 'mt-6')}>
-            <Sparkles aria-hidden />
-            {t('actions.createPost')}
-          </Link>
+      <section className="flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0 max-w-3xl">
+          <p className="text-muted">{firstName ? t('home.hello', { name: firstName }) : t('home.greeting')}</p>
+          <h1 className="mt-2 text-3xl leading-snug font-bold md:text-[2.6rem] md:leading-[1.35]">
+            {headline} {followUp}
+          </h1>
         </div>
+        <Link to="/content/new" className={buttonVariants({ variant: 'sun', size: 'lg' })}>
+          <Sparkles aria-hidden />
+          {t('actions.createPost')}
+        </Link>
       </section>
 
       <SetupChecklist />
-      <AttentionTiles />
+      <KpiRow />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <WeekPerformance />
-        <UpcomingPosts />
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <AiSuggestion />
+        <AttentionList />
       </div>
-      <LatestReport />
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <UpcomingPosts />
+        <CommentMix />
+        <LatestReport />
+      </div>
     </div>
   )
 }
 
-type Tile = { key: string; icon: LucideIcon; tone: string; to: string; value?: number }
+function DeltaChip({ value, points }: { value: number | null; points?: boolean }) {
+  const { i18n } = useTranslation()
+  if (value === null || !Number.isFinite(value)) return null
+  const up = value >= 0
+  const text = points
+    ? `${up ? '+' : ''}${formatNumber(value, i18n.language, 1)} pt`
+    : `${up ? '+' : ''}${formatPercent(value, i18n.language, 0)}`
+  return (
+    <span
+      dir="ltr"
+      className={cn(
+        'rounded-full px-2.5 py-0.5 text-xs font-bold',
+        up ? 'bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200' : 'bg-coral-400/15 text-coral-500',
+      )}
+    >
+      {text}
+    </span>
+  )
+}
 
-function AttentionTiles() {
+const ratio = (current?: number, previous?: number) => (previous && previous > 0 && current !== undefined ? (current - previous) / previous : null)
+
+function KpiRow() {
   const { t, i18n } = useTranslation()
   const { businessId } = useWorkspace()
+  const week = useWeekPerformance(businessId)
+  const before = usePreviousWeekPerformance(businessId)
   const counts = useAttentionCounts(businessId)
-  const tiles: Tile[] = [
-    { key: 'awaitingReview', icon: Hourglass, tone: 'from-sun-400 to-sun-500', to: '/content?status=InReview', value: counts.data?.awaitingReview },
-    { key: 'complaints', icon: MessageCircleWarning, tone: 'from-coral-400 to-coral-500', to: '/comments?category=Complaint&needsReply=true', value: counts.data?.complaints },
-    { key: 'conversations', icon: MessagesSquare, tone: 'from-grape-400 to-grape-500', to: '/inbox?status=WaitingForOwner', value: counts.data?.conversationsWaiting },
-    { key: 'scheduled', icon: CalendarClock, tone: 'from-brand-500 to-brand-700', to: '/content?tab=schedule', value: counts.data?.scheduled },
+  const now = week.data
+  const prev = before.data
+  const waiting = counts.data ? counts.data.conversationsWaiting + counts.data.commentsToAnswer : undefined
+  const pending = week.isPending
+
+  const cards = [
+    { key: 'reach', value: formatNumber(now?.totals?.reach, i18n.language), delta: <DeltaChip value={ratio(now?.totals?.reach, prev?.totals?.reach)} /> },
+    {
+      key: 'engagement',
+      value: formatPercent(now?.totals?.engagementRate, i18n.language),
+      delta: prev?.posts ? <DeltaChip points value={((now?.totals?.engagementRate ?? 0) - (prev.totals?.engagementRate ?? 0)) * 100} /> : null,
+    },
+    { key: 'posts', value: formatNumber(now?.posts, i18n.language), delta: <DeltaChip value={ratio(now?.posts, prev?.posts)} /> },
+    { key: 'messages', value: counts.isPending ? '…' : formatNumber(waiting, i18n.language), delta: null },
   ]
+
   return (
-    <section aria-label={t('home.attention')} className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-      {tiles.map(({ key, icon: Icon, tone, to, value }) => (
-        <Link key={key} to={to} className="group rounded-2xl border border-line bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-          <span className={cn('grid size-11 place-items-center rounded-xl bg-linear-to-br text-white shadow-md', tone)}>
-            <Icon className="size-5" aria-hidden />
-          </span>
-          <p className="mt-3 text-3xl font-bold">{counts.isPending ? '…' : counts.isError ? '—' : formatNumber(value, i18n.language)}</p>
-          <p className="text-sm text-muted">{t(`home.stats.${key}`)}</p>
-        </Link>
+    <section aria-label={t('home.week.title')} className="grid grid-cols-2 overflow-hidden rounded-[20px] border border-line bg-surface xl:grid-cols-4">
+      {cards.map((card, index) => (
+        <div
+          key={card.key}
+          className={cn(
+            'flex flex-col gap-1.5 border-line px-5 py-4',
+            index % 2 === 1 && 'border-s',
+            index >= 2 && 'border-t xl:border-t-0',
+            index === 2 && 'xl:border-s',
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-muted">{t(`home.kpi.${card.key}`)}</span>
+            {card.delta}
+          </div>
+          <span dir="ltr" className="text-2xl font-bold tabular-nums rtl:text-right md:text-[1.75rem]">{pending && card.key !== 'messages' ? '…' : card.value}</span>
+        </div>
       ))}
+      <p className="col-span-full border-t border-line bg-surface-2/50 px-5 py-2 text-xs text-muted">{t('home.kpi.vsLastWeek')}</p>
     </section>
   )
 }
 
-function WeekPerformance() {
+function AiSuggestion() {
   const { t, i18n } = useTranslation()
   const { businessId } = useWorkspace()
-  const performance = useWeekPerformance(businessId)
-  const data = performance.data
-  const items = [
-    { label: t('home.week.posts'), value: formatNumber(data?.posts, i18n.language) },
-    { label: t('home.week.reach'), value: formatNumber(data?.totals?.reach, i18n.language) },
-    { label: t('home.week.engagement'), value: formatPercent(data?.totals?.engagementRate, i18n.language) },
+  const suggestion = useTopRecommendation(businessId)
+  const item = suggestion.data
+  const payload = readPayload(item?.proposedPayload)
+  const text = payload.captionIdea ?? item?.rationale
+
+  return (
+    <section className="night relative flex min-h-72 flex-col gap-3 overflow-hidden rounded-[28px] p-7 md:p-8 dark:border dark:border-night-line">
+      <BrandMark className="pointer-events-none absolute -bottom-14 -end-14 size-64 opacity-15" />
+      <p className="flex items-center gap-2 text-sm font-semibold text-sun-400">
+        <Sparkles className="size-4" aria-hidden />
+        {t('home.ai.title')}
+      </p>
+      {item && text ? (
+        <>
+          {item.actionType && <p className="text-xs text-muted">{t(`insights.recommendations.actions.${item.actionType}`)}</p>}
+          <p dir="auto" className="relative line-clamp-4 max-w-2xl font-display text-xl leading-relaxed font-semibold md:text-2xl md:leading-relaxed">{text}</p>
+          {item.confidence != null && <p className="text-xs text-muted">{t('home.ai.confidence', { value: formatPercent(item.confidence, i18n.language, 0) })}</p>}
+          <Link to="/insights?tab=recommendations" className={cn(buttonVariants({ variant: 'sun' }), 'relative mt-auto self-start')}>
+            {t('home.ai.open')}
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="relative text-lg font-semibold">{t('home.ai.empty')}</p>
+          <p className="relative text-sm text-muted">{t('home.ai.emptyHint')}</p>
+          <Link to="/insights?tab=runs" className={cn(buttonVariants({ variant: 'sun' }), 'relative mt-auto self-start')}>
+            {t('home.ai.run')}
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}
+
+type Row = { key: string; to: string; value?: number; urgent?: boolean }
+
+function AttentionList() {
+  const { t, i18n } = useTranslation()
+  const { businessId } = useWorkspace()
+  const counts = useAttentionCounts(businessId)
+  const rows: Row[] = [
+    { key: 'complaints', to: '/comments?category=Complaint&needsReply=true', value: counts.data?.complaints, urgent: true },
+    { key: 'conversations', to: '/inbox?status=WaitingForOwner', value: counts.data?.conversationsWaiting },
+    { key: 'commentsToAnswer', to: '/comments?needsReply=true', value: counts.data?.commentsToAnswer },
+    { key: 'awaitingReview', to: '/content?status=InReview', value: counts.data?.awaitingReview },
+    { key: 'scheduled', to: '/content?tab=schedule', value: counts.data?.scheduled },
   ]
   return (
-    <Card className="p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{t('home.week.title')}</h2>
-        <Link to="/insights" className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">
-          {t('home.more')}
-          <ArrowLeft className="size-4 ltr:rotate-180" aria-hidden />
-        </Link>
+    <Card className="p-5" aria-label={t('home.attention')}>
+      <h2 className="mb-1 text-lg font-bold">{t('home.attention')}</h2>
+      <ul>
+        {rows.map(({ key, to, value, urgent }) => {
+          const empty = !counts.isPending && !value
+          return (
+            <li key={key}>
+              <Link to={to} className={cn('flex items-baseline gap-4 border-b border-line py-3 last:border-0 hover:text-brand-700 dark:hover:text-brand-300', empty && 'text-muted')}>
+                <span className={cn('w-10 shrink-0 font-display text-2xl font-bold tabular-nums', urgent && !empty && 'text-coral-500')}>
+                  {counts.isPending ? '…' : counts.isError ? '—' : formatNumber(value, i18n.language)}
+                </span>
+                <span className="flex-1">{t(`home.stats.${key}`)}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
+}
+
+function CommentMix() {
+  const { t, i18n } = useTranslation()
+  const { businessId } = useWorkspace()
+  const mix = useCommentMix(businessId)
+  const data = mix.data
+  const tens = outOfTen([data?.praise ?? 0, data?.question ?? 0, data?.complaint ?? 0])
+  const slices = [
+    { key: 'praise', color: 'bg-brand-600', value: tens[0]! },
+    { key: 'question', color: 'bg-sun-400', value: tens[1]! },
+    { key: 'complaint', color: 'bg-coral-500', value: tens[2]! },
+  ]
+
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">{t('home.mix.title')}</h2>
+        <Link to="/comments" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">{t('home.mix.link')}</Link>
       </div>
-      <dl className="mt-5 grid grid-cols-3 gap-3">
-        {items.map((item) => (
-          <div key={item.label} className="rounded-2xl bg-surface-2 p-4">
-            <dt className="text-xs text-muted">{item.label}</dt>
-            <dd className="mt-1 text-2xl font-bold">{performance.isPending ? '…' : item.value}</dd>
+      {mix.isPending ? (
+        <p className="text-sm text-muted">…</p>
+      ) : !data || data.total === 0 ? (
+        <p className="text-sm text-muted">{t('home.mix.none')}</p>
+      ) : (
+        <>
+          <p className="text-lg leading-relaxed">
+            {t('home.mix.sentence', {
+              praise: formatNumber(tens[0], i18n.language),
+              question: formatNumber(tens[1], i18n.language),
+              complaint: formatNumber(tens[2], i18n.language),
+            })}
+          </p>
+          <div className="flex h-3 gap-1" role="img" aria-label={slices.map((s) => `${t(`home.mix.${s.key}`)} ${s.value}/10`).join('، ')}>
+            {slices.filter((s) => s.value > 0).map((s) => (
+              <span key={s.key} className={cn('h-full rounded-full', s.color)} style={{ flexGrow: s.value }} />
+            ))}
           </div>
-        ))}
-      </dl>
-      {data && (data.posts ?? 0) === 0 && <p className="mt-4 text-sm text-muted">{t('home.week.empty')}</p>}
-      {data?.byPlatform && data.byPlatform.length > 0 && (
-        <div className="mt-5 space-y-2">
-          {data.byPlatform.slice(0, 4).map((group) => {
-            const max = Math.max(...data.byPlatform!.map((g) => g.averageReach ?? 0), 1)
-            return <PlatformBar key={group.key} platform={group.key ?? ''} reach={group.averageReach ?? 0} max={max} />
-          })}
-        </div>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+            {slices.map((s) => (
+              <li key={s.key} className="flex items-center gap-1.5">
+                <span className={cn('size-2 rounded-full', s.color)} aria-hidden />
+                {t(`home.mix.${s.key}`)}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Card>
   )
 }
 
-function PlatformBar({ platform, reach, max }: { platform: string; reach: number; max: number }) {
-  const { t, i18n } = useTranslation()
-  const platformName = usePlatformName()
-  return (
-    <div className="flex items-center gap-3 text-sm">
-      <span className="w-24 shrink-0 truncate">{platformName(platform)}</span>
-      <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-        <span className="block h-full rounded-full bg-linear-to-r from-brand-500 to-lime-accent" style={{ width: `${Math.max(4, (reach / max) * 100)}%` }} />
-      </span>
-      <span className="w-28 shrink-0 text-end text-muted">{t('home.week.avgReach', { value: formatNumber(reach, i18n.language) })}</span>
-    </div>
-  )
+// Splits counts into whole parts of ten that always add up to ten.
+function outOfTen(counts: number[]) {
+  const total = counts.reduce((a, b) => a + b, 0)
+  if (total === 0) return counts.map(() => 0)
+  const raw = counts.map((c) => (c / total) * 10)
+  const parts = raw.map(Math.floor)
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0])
+  for (let i = 0; parts.reduce((a, b) => a + b, 0) < 10; i++) parts[order[i % order.length]![1]]! += 1
+  return parts
 }
 
 function UpcomingPosts() {
@@ -132,27 +270,35 @@ function UpcomingPosts() {
   const { businessId, business } = useWorkspace()
   const jobs = useUpcomingJobs(businessId)
   const platformName = usePlatformName()
+  const timeZone = business.timeZoneId ?? undefined
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">{t('home.upcoming.title')}</h2>
+    <Card className="p-5">
+      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+        <h2 className="text-lg font-bold">{t('home.upcoming.title')}</h2>
+        <Link to="/content?tab=schedule" className="flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
+          {t('home.more')}
+          <ArrowLeft className="size-4 ltr:rotate-180" aria-hidden />
+        </Link>
+      </div>
       {jobs.isPending ? (
-        <p className="mt-4 text-sm text-muted">…</p>
+        <p className="text-sm text-muted">…</p>
       ) : (jobs.data ?? []).length === 0 ? (
-        <div className="mt-4 rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-muted">
+        <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-muted">
           {t('home.upcoming.empty')}
-          <Link to="/content/new" className="mt-2 block font-semibold text-brand-600 dark:text-brand-400">{t('actions.createPost')}</Link>
+          <Link to="/content/new" className="mt-2 block font-semibold text-brand-700 dark:text-brand-400">{t('actions.createPost')}</Link>
         </div>
       ) : (
-        <ul className="mt-4 space-y-2">
-          {jobs.data!.map((job) => (
+        <ul className="divide-y divide-line">
+          {jobs.data!.map((job, index) => (
             <li key={job.id}>
-              <Link to={`/content/${job.contentItemId}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300">
-                  <CalendarClock className="size-5" aria-hidden />
+              <Link to={`/content/${job.contentItemId}`} className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-surface-2">
+                <span className={cn('flex w-16 shrink-0 flex-col items-center rounded-xl py-1.5', index === 0 ? 'night' : 'bg-surface-2')}>
+                  <span className="text-[11px] text-muted">{formatDate(job.scheduledAt, i18n.language, { weekday: 'short', timeZone })}</span>
+                  <span dir="ltr" className="text-sm font-bold">{formatDate(job.scheduledAt, i18n.language, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone })}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{platformName(job.platformCode)}</span>
-                  <span className="block text-sm text-muted">{formatDateTime(job.scheduledAt, i18n.language, business.timeZoneId ?? undefined)}</span>
+                  <span className="block text-sm text-muted">{formatDate(job.scheduledAt, i18n.language, { day: 'numeric', month: 'long', timeZone })}</span>
                 </span>
               </Link>
             </li>
@@ -167,17 +313,30 @@ function LatestReport() {
   const { t, i18n } = useTranslation()
   const { businessId } = useWorkspace()
   const report = useLatestReport(businessId)
-  if (!report.data) return null
+  const data = report.data
   return (
-    <Link to={`/reports/${report.data.id}`} className="flex items-start gap-4 rounded-3xl border border-line bg-surface p-6 shadow-sm hover:shadow-md">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-grape-400 to-coral-400 text-white">
-        <FileText className="size-6" aria-hidden />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm text-muted">{t('home.report', { date: formatDate(report.data.periodEnd, i18n.language, { day: 'numeric', month: 'long' }) })}</p>
-        <p className="mt-1 text-lg font-bold">{report.data.headline}</p>
-      </div>
-    </Link>
+    <Card className="flex flex-col gap-3 p-5">
+      <h2 className="flex items-center gap-2 text-lg font-bold">
+        <FileText className="size-5 text-muted" strokeWidth={1.75} aria-hidden />
+        {t('home.reportCard.title')}
+      </h2>
+      {data ? (
+        <>
+          <p className="text-sm text-muted">{t('home.report', { date: formatDate(data.periodEnd, i18n.language, { day: 'numeric', month: 'long' }) })}</p>
+          <p dir="auto" className="leading-relaxed font-semibold">{data.headline}</p>
+          <Link to={`/reports/${data.id}`} className={cn(buttonVariants({ variant: 'secondary' }), 'mt-auto self-start')}>
+            {t('home.reportCard.open')}
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-muted">{report.isPending ? '…' : t('home.reportCard.none')}</p>
+          <Link to="/reports" className={cn(buttonVariants({ variant: 'secondary' }), 'mt-auto self-start')}>
+            {t('home.reportCard.create')}
+          </Link>
+        </>
+      )}
+    </Card>
   )
 }
 
@@ -187,8 +346,8 @@ function SetupChecklist() {
   const setup = useSetupProgress(businessId)
   if (!setup.data || (setup.data.brand && setup.data.account && setup.data.product)) return null
   const steps = [
-    { done: setup.data.brand, label: t('home.setup.brand'), to: '/settings/brand' },
-    { done: setup.data.account, label: t('home.setup.account'), to: '/settings/accounts' },
+    { done: setup.data.brand, label: t('home.setup.brand'), to: '/settings' },
+    { done: setup.data.account, label: t('home.setup.account'), to: '/settings?tab=accounts' },
     { done: setup.data.product, label: t('home.setup.product'), to: '/catalog' },
   ]
   return (

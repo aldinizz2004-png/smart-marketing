@@ -19,7 +19,7 @@ export function FilterChips<T extends string>({ label, options, value, onChange 
           className={cn(
             'shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors',
             value === option.value
-              ? 'border-transparent bg-linear-to-br from-brand-600 to-brand-500 text-white shadow-md shadow-brand-600/20'
+              ? 'border-transparent bg-ink text-bg'
               : 'border-line bg-surface text-muted hover:text-ink',
           )}
         >

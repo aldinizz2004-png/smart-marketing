@@ -26,15 +26,13 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
         </div>
       </section>
 
-      <aside className="relative hidden overflow-hidden bg-linear-to-br from-brand-800 via-brand-600 to-brand-400 p-12 text-white lg:flex lg:flex-col lg:justify-center">
-        <div className="pointer-events-none absolute -top-24 -end-24 size-96 rounded-full bg-lime-accent/40 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-24 start-10 size-80 rounded-full bg-sun-400/30 blur-3xl" aria-hidden />
-        <div className="relative max-w-lg">
-          <p className="text-4xl font-bold leading-tight">{t('auth.pitch')}</p>
+      <aside className="relative hidden overflow-hidden night p-12 lg:flex lg:flex-col lg:justify-center">
+                        <div className="relative max-w-lg">
+          <p className="font-display text-4xl font-bold leading-snug">{t('auth.pitch')}</p>
           <ul className="mt-10 space-y-5">
             {highlights.map(({ icon: Icon, key }) => (
               <li key={key} className="flex items-center gap-4 text-lg">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15 backdrop-blur">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-sun-400">
                   <Icon className="size-6" aria-hidden />
                 </span>
                 {t(key)}

@@ -27,7 +27,7 @@ export function PaymentForm({ subscription, onPay, onChangePlan, changing }: Pay
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <div className="rounded-3xl bg-linear-to-br from-brand-700 to-brand-500 p-6 text-white shadow-lg">
+      <div className="night rounded-[20px] p-6">
         <p className="text-sm text-white/80">{t('plans.yourChoice')}</p>
         <p className="mt-1 text-2xl font-bold">
           {t(`plans.names.${subscription.plan ?? 'Basic'}`)} · {t(`plans.durations.${subscription.duration ?? 'OneMonth'}`)}
