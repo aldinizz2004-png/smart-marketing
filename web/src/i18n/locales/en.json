@@ -1265,7 +1265,10 @@
       "accounts": "Accounts",
       "automation": "Automation",
       "team": "Team",
-      "plan": "Subscription"
+      "plan": "Subscription",
+      "knowledge": "Shop info",
+      "audience": "Audience",
+      "profile": "My profile"
     },
     "business": {
       "title": "Shop details",
@@ -1378,6 +1381,63 @@
         "WhatsAppMessage": "WhatsApp messages",
         "ImageDescription": "Image descriptions"
       }
+    },
+    "knowledge": {
+      "title": "What the AI knows about your shop",
+      "subtitle": "Your menu, how you like to talk, and posts that worked. The AI reads these before it writes anything.",
+      "none": "Nothing added yet. Start with your menu or price list.",
+      "addTitle": "Add information",
+      "addHint": "Paste the text, or load it from a .txt file. Only facts written here are used: wrong prices here mean wrong prices in posts.",
+      "type": "Kind",
+      "text": "Text",
+      "add": "Add",
+      "added": "Added. The AI will use it in the next posts.",
+      "fromFile": "Load a .txt file",
+      "fileTooBig": "The file is too big. Use a file under 1 MB.",
+      "pendingHint": "Waiting to be read.",
+      "disable": "Stop using",
+      "enable": "Use again",
+      "disabled": "The AI will no longer use this",
+      "enabled": "The AI will use this again",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this information?",
+      "deleteDescription": "The AI will stop using it. This cannot be undone.",
+      "deleted": "Deleted",
+      "types": {
+        "Menu": "Menu or prices",
+        "Guidelines": "How we talk",
+        "Website": "Website text",
+        "HistoricalPost": "A past post",
+        "Other": "Other"
+      }
+    },
+    "audience": {
+      "title": "Who you sell to",
+      "subtitle": "Describe your customer groups so campaigns and posts speak to the right people.",
+      "none": "No groups yet. For example: university students near the shop.",
+      "name": "Group name",
+      "nameHint": "For example: young families",
+      "description": "What they like and when they buy",
+      "add": "Add group",
+      "added": "Group added",
+      "edit": "Edit group",
+      "editNamed": "Edit {{name}}",
+      "deleteNamed": "Delete {{name}}",
+      "deleteConfirm": "Delete the group {{name}}?",
+      "deleted": "Group deleted"
+    },
+    "profile": {
+      "title": "My profile",
+      "subtitle": "Your name and the language the platform uses with you.",
+      "fullName": "Full name",
+      "email": "Email",
+      "emailHint": "Used to sign in. It cannot be changed here.",
+      "language": "Language",
+      "sessionsTitle": "Signed-in devices",
+      "sessionsSubtitle": "Lost a phone or signed in on someone else's computer? Sign out everywhere, then sign in again here.",
+      "logoutAll": "Sign out of all devices",
+      "logoutAllConfirm": "Sign out of all devices?",
+      "logoutAllDescription": "You will be signed out here too, and need to sign in again."
     }
   },
   "legal": {
