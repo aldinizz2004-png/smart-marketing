@@ -99,6 +99,13 @@ public class TrialAndReminderTests
         Assert.Contains("href=\"https://app/settings?tab=plan\"", planEn.HtmlBody);
     }
 
+    [Theory]
+    [InlineData(1, "بكرا")]
+    [InlineData(2, "بعد يومين")]
+    [InlineData(5, "بعد 5 أيام")]
+    public void The_arabic_reminder_counts_days_naturally(int days, string expected)
+        => Assert.EndsWith(expected, SubscriptionEmails.EndingSoon("o@shop.ps", "ar", "X", isTrial: false, days, "https://app").Subject);
+
     [Fact]
     public void The_admin_email_names_the_shop_and_the_amount()
     {

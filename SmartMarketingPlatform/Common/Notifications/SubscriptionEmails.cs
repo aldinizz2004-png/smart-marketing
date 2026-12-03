@@ -44,7 +44,13 @@ public static class SubscriptionEmails
         }
 
         var whatAr = isTrial ? "تجربتك المجانية" : "باقتك";
-        var whenAr = daysLeft <= 1 ? "بكرا" : $"بعد {daysLeft} أيام";
+        var whenAr = daysLeft switch
+        {
+            <= 1 => "بكرا",
+            2 => "بعد يومين",
+            <= 10 => $"بعد {daysLeft} أيام",
+            _ => $"بعد {daysLeft} يوم"
+        };
         return Message(to, "rtl", $"{whatAr} بتخلص {whenAr}",
             $"<p>{whatAr} في {Encode(productName)} بتخلص {whenAr}. اختار باقة هلأ عشان منشوراتك وردودك تضل شغّالة بدون انقطاع.</p>",
             link, "اختار باقة");
