@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { register as registerAccount } from '@/auth/auth-api'
@@ -61,6 +61,15 @@ export function RegisterPage() {
         <Field label={t('auth.password')} hint={t('auth.passwordHint')} error={formState.errors.password?.message}>
           <PasswordInput autoComplete="new-password" {...register('password')} />
         </Field>
+        <p className="text-sm text-muted">
+          <Trans
+            i18nKey="auth.register.agree"
+            components={{
+              terms: <Link to="/terms" className="font-semibold text-ink underline underline-offset-4" />,
+              privacy: <Link to="/privacy" className="font-semibold text-ink underline underline-offset-4" />,
+            }}
+          />
+        </p>
         <Button type="submit" size="lg" className="w-full" disabled={formState.isSubmitting}>
           {formState.isSubmitting && <Spinner />}
           {t('auth.register.submit')}
