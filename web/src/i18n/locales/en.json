@@ -1484,7 +1484,30 @@
       "currentPassword": "Current password",
       "changePassword": "Change password",
       "passwordChanged": "Password changed",
-      "wrongPassword": "The current password is wrong"
+      "wrongPassword": "The current password is wrong",
+      "dataTitle": "Your data",
+      "dataSubtitle": "Download a copy of everything stored in your account: shops, products, offers, posts, campaigns, audiences and subscriptions. Passwords and access tokens are never included.",
+      "dataDownload": "Download my data",
+      "dataDownloaded": "Your data file is ready.",
+      "delete": {
+        "password": "Your password",
+        "owner": {
+          "title": "Delete account",
+          "subtitle": "Permanently deletes your shops, products, posts, campaigns, comments, uploaded media and connected accounts. This cannot be undone.",
+          "button": "Delete my account",
+          "dialogTitle": "Delete your account?",
+          "dialogBody": "Everything in this account is deleted for good, including the data of every team member. Team members lose access. Download your data first if you want a copy. Enter your password to confirm.",
+          "confirm": "Delete everything"
+        },
+        "member": {
+          "title": "Leave this account",
+          "subtitle": "Removes you from this team. The shop and its data stay with the owner.",
+          "button": "Leave this account",
+          "dialogTitle": "Leave this account?",
+          "dialogBody": "You lose access to this account and your login is removed if you belong to no other team. Enter your password to confirm.",
+          "confirm": "Leave account"
+        }
+      }
     }
   },
   "legal": {

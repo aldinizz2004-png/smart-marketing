@@ -148,6 +148,7 @@ builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptio
 builder.Services.AddSingleton<PasswordResetTokens>();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IAccountDataService, AccountDataService>();
 builder.Services.AddScoped<IPlanLimits, PlanLimits>();
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 builder.Services.AddScoped<IAdminSubscriptionService, AdminSubscriptionService>();
