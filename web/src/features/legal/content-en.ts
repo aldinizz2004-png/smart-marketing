@@ -6,12 +6,12 @@ export const legalEn: LegalContent = {
   privacy: {
     title: 'Privacy Policy',
     summary:
-      'Smart Marketing helps shop owners write, schedule and publish social media content and answer their customers. This policy explains what data we collect to do that, why, who we share it with, and the choices you have.',
+      'Rawaj helps shop owners write, schedule and publish social media content and answer their customers. This policy explains what data we collect to do that, why, who we share it with, and the choices you have.',
     sections: [
       {
         heading: 'Who we are',
         paragraphs: [
-          `Smart Marketing ("we", "us") operates this website and app. For any privacy question or request, contact us at ${email}.`,
+          `Rawaj, a product of Axiom Software ("we", "us"), operates this website and app. For any privacy question or request, contact us at ${email}.`,
         ],
       },
       {
@@ -65,7 +65,7 @@ export const legalEn: LegalContent = {
       },
       {
         heading: 'Who we share data with',
-        paragraphs: ['We share data only with service providers that help us run Smart Marketing, and only as needed:'],
+        paragraphs: ['We share data only with service providers that help us run Rawaj, and only as needed:'],
         items: [
           'Meta (Facebook, Instagram, WhatsApp) to publish content and receive comments, messages and insights.',
           'Our social publishing provider, which delivers posts to the platforms you connect.',
@@ -97,7 +97,7 @@ export const legalEn: LegalContent = {
       },
       {
         heading: 'Children',
-        paragraphs: ['Smart Marketing is a business tool and is not meant for anyone under 18.'],
+        paragraphs: ['Rawaj is a business tool and is not meant for anyone under 18.'],
       },
       {
         heading: 'Changes to this policy',
@@ -111,12 +111,12 @@ export const legalEn: LegalContent = {
   terms: {
     title: 'Terms of Service',
     summary:
-      'These terms are the agreement between you and Smart Marketing when you use our website and app. By creating an account, you agree to them.',
+      'These terms are the agreement between you and Rawaj when you use our website and app. By creating an account, you agree to them.',
     sections: [
       {
         heading: 'The service',
         paragraphs: [
-          'Smart Marketing lets businesses manage their brand profile, generate social media content with AI, schedule and publish posts, answer comments and messages, follow competitors and view performance reports.',
+          'Rawaj lets businesses manage their brand profile, generate social media content with AI, schedule and publish posts, answer comments and messages, follow competitors and view performance reports.',
         ],
       },
       {
@@ -138,7 +138,7 @@ export const legalEn: LegalContent = {
       },
       {
         heading: 'Acceptable use',
-        paragraphs: ['You must not use Smart Marketing to:'],
+        paragraphs: ['You must not use Rawaj to:'],
         items: [
           'Publish content that is illegal, misleading, hateful or infringes someone else’s rights.',
           'Send spam or unsolicited bulk messages.',
@@ -164,7 +164,7 @@ export const legalEn: LegalContent = {
       {
         heading: 'Our intellectual property',
         paragraphs: [
-          'The Smart Marketing software, name and logo belong to us. These terms do not give you any right to them beyond using the service.',
+          'The Rawaj software, name and logo belong to us. These terms do not give you any right to them beyond using the service.',
         ],
       },
       {
@@ -205,8 +205,8 @@ export const legalEn: LegalContent = {
       {
         heading: 'Remove only a connected Facebook or Instagram account',
         items: [
-          'In Smart Marketing, open Settings, then Accounts, and disconnect the account. We delete its access token right away.',
-          'Or, on Facebook, open Settings & privacy, then Settings, then Business integrations, select Smart Marketing and remove it.',
+          'In Rawaj, open Settings, then Accounts, and disconnect the account. We delete its access token right away.',
+          'Or, on Facebook, open Settings & privacy, then Settings, then Business integrations, select Rawaj and remove it.',
         ],
         paragraphs: [
           'After removal, we stop receiving data from that account and delete the comments, messages and insights we received from it within 30 days.',

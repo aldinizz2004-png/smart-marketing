@@ -20,8 +20,8 @@ public sealed class EmailOptions
 
     public string Provider { get; init; } = "File";             // File | Smtp
     public string OutboxPath { get; init; } = "App_Data/outbox";
-    public string FromAddress { get; init; } = "reports@smartmarketing.local";
-    public string FromName { get; init; } = "Smart Marketing";
+    public string FromAddress { get; init; } = "reports@axiomsoft26.com";
+    public string FromName { get; init; } = "Rawaj";
     public string? SmtpHost { get; init; }
     public int SmtpPort { get; init; } = 587;
     public bool SmtpEnableSsl { get; init; } = true;

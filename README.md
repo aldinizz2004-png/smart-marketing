@@ -1,4 +1,4 @@
-# Smart Marketing Platform — Backend
+# Rawaj — Backend
 
 An AI marketing platform for small shops: it learns the business, the owner sets a goal, the AI plans the
 campaign and writes the content, the owner approves it, the platform publishes it inside the owner's limits,

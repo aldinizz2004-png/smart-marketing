@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Smart Marketing",
+    "name": "Rawaj",
     "tagline": "AI marketing for your shop"
   },
   "nav": {
@@ -935,7 +935,7 @@
     "hero": {
       "eyebrow": "An AI marketing assistant for small shops",
       "title": "Your shop's social media runs itself while you run the shop",
-      "description": "Smart Marketing writes your posts in your own voice, publishes them at the best time, answers customer comments and messages, and tells you every week what worked.",
+      "description": "Rawaj writes your posts in your own voice, publishes them at the best time, answers customer comments and messages, and tells you every week what worked.",
       "cta": "Get started",
       "note": "No marketing experience needed. Set up your shop in under 5 minutes.",
       "previewShop": "Qahwet Al-Hara",
@@ -949,7 +949,7 @@
     "footer": {
       "label": "Quick links",
       "backToTop": "Back to top",
-      "rights": "© {{year}} Smart Marketing. All rights reserved."
+      "rights": "© {{year}} Rawaj. All rights reserved."
     },
     "features": {
       "eyebrow": "Everything in one place",
@@ -1489,7 +1489,7 @@
   },
   "legal": {
     "label": "Legal documents",
-    "home": "Smart Marketing home",
+    "home": "Rawaj home",
     "updated": "Last updated {{date}}",
     "contact": "Questions or requests about your data?",
     "docs": {

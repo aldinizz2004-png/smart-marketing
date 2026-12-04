@@ -1,4 +1,4 @@
-# Smart Marketing – Web
+# Rawaj – Web
 
 The web app for shop owners: React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, React Router and i18next.
 Arabic (RTL) is the default language, English is optional, and light and dark themes are supported.

@@ -58,7 +58,7 @@ public static class ReportEmailRenderer
             html.Append($"""<p style="margin:14px 4px"><a href="{E(url)}" style="color:#2f6fb3">{E(T("شوف أقوى بوست", "See the top post"))}</a></p>""");
 
         html.Append($"""
-              <p style="font-size:11px;color:#8a94a5;margin:24px 4px 0">{E(T("تقرير تلقائي من منصة التسويق الذكية. الأرقام من حساباتك، والنصائح من الذكاء الاصطناعي.", "Automatic report from Smart Marketing Platform. Numbers come from your accounts; advice is written by AI."))}</p>
+              <p style="font-size:11px;color:#8a94a5;margin:24px 4px 0">{E(T("تقرير تلقائي من رواج. الأرقام من حساباتك، والنصائح من الذكاء الاصطناعي.", "Automatic report from Rawaj. Numbers come from your accounts; advice is written by AI."))}</p>
             </div></body></html>
             """);
         return html.ToString();

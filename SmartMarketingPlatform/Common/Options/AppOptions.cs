@@ -6,7 +6,7 @@ public sealed class AppOptions
     public const string SectionName = "App";
 
     public string WebBaseUrl { get; init; } = "http://localhost:5173";
-    public string ProductName { get; init; } = "Smart Marketing";
+    public string ProductName { get; init; } = "Rawaj";
 
     // People of the company running the platform: they confirm payments and get new-subscription emails.
     public string[] PlatformAdminEmails { get; init; } = [];
