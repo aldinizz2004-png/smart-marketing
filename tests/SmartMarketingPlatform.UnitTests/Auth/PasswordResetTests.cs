@@ -95,8 +95,8 @@ public class PasswordResetTests
     {
         var link = "https://app.example/reset-password?token=a%2Bb";
 
-        var ar = PasswordResetEmail.Build("sara@test.local", "<b>Sara</b>", "ar", link, "Smart Marketing");
-        var en = PasswordResetEmail.Build("sara@test.local", "Sara", "en", link, "Smart Marketing");
+        var ar = PasswordResetEmail.Build("sara@test.local", "<b>Sara</b>", "ar", link, "Rawaj");
+        var en = PasswordResetEmail.Build("sara@test.local", "Sara", "en", link, "Rawaj");
 
         Assert.Contains("dir=\"rtl\"", ar.HtmlBody);
         Assert.Contains("&lt;b&gt;Sara&lt;/b&gt;", ar.HtmlBody);

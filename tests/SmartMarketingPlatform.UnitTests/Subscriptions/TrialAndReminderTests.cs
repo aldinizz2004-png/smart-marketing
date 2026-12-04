@@ -90,8 +90,8 @@ public class TrialAndReminderTests
     [Fact]
     public void The_ending_soon_email_says_trial_or_plan_in_the_owner_language()
     {
-        var trialAr = SubscriptionEmails.EndingSoon("o@shop.ps", "ar", "Smart Marketing", isTrial: true, daysLeft: 7, "https://app/settings?tab=plan");
-        var planEn = SubscriptionEmails.EndingSoon("o@shop.ps", "en", "Smart Marketing", isTrial: false, daysLeft: 1, "https://app/settings?tab=plan");
+        var trialAr = SubscriptionEmails.EndingSoon("o@shop.ps", "ar", "Rawaj", isTrial: true, daysLeft: 7, "https://app/settings?tab=plan");
+        var planEn = SubscriptionEmails.EndingSoon("o@shop.ps", "en", "Rawaj", isTrial: false, daysLeft: 1, "https://app/settings?tab=plan");
 
         Assert.Contains("تجربتك المجانية", trialAr.Subject);
         Assert.Contains("dir=\"rtl\"", trialAr.HtmlBody);
