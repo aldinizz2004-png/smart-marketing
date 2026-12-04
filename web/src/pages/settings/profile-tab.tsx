@@ -23,6 +23,7 @@ import { useUpdateProfile } from '@/features/settings/api'
 import { changeLanguage } from '@/i18n'
 import { describeError, type ErrorText } from '@/lib/error-message'
 import { newPassword } from '@/lib/password'
+import { AccountDataCards } from './account-data-cards'
 
 const schema = z.object({
   fullName: z.string().trim().min(1, 'validation.required').max(200, 'validation.tooLong'),
@@ -113,6 +114,8 @@ export function ProfileTab() {
           {t('settings.profile.logoutAll')}
         </Button>
       </Card>
+
+      <AccountDataCards />
 
       <ConfirmDialog
         open={confirmingLogout}

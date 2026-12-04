@@ -145,3 +145,45 @@ export async function logoutEverywhere(): Promise<number> {
   await logout()
   return body?.sessionsEnded ?? 0
 }
+
+async function authorized(path: string, method: 'GET' | 'POST', body?: unknown): Promise<Response> {
+  const send = async () => {
+    const headers: Record<string, string> = { 'Accept-Language': i18n.language }
+    const token = sessionStore.accessToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    try {
+      return await fetch(`${apiBaseUrl}${path}`, {
+        method,
+        credentials: 'include',
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    } catch (cause) {
+      throw new ApiError(0, { detail: cause instanceof Error ? cause.message : null })
+    }
+  }
+  const response = await send()
+  if (response.status === 401 && (await refreshSession())) return send()
+  return response
+}
+
+// Everything the account holds, as a JSON file the browser saves.
+export async function downloadMyData() {
+  const response = await authorized('/api/me/export', 'GET')
+  await expectOk(response)
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `rawaj-data-${new Date().toISOString().slice(0, 10)}.json`
+  document.body.append(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+// The owner deletes the whole account, any other member leaves it. Either way this device is signed out.
+export async function deleteAccount(password: string) {
+  await expectOk(await authorized('/api/me/delete', 'POST', { password }))
+  signOutLocally()
+}
