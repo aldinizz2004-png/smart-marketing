@@ -16,9 +16,9 @@ describe('legal pages', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'سياسة الخصوصية' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'المعالجة بالذكاء الاصطناعي' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'privacy@smartmarketing.ps' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'privacy@axiomsoft26.com' })).toHaveAttribute(
       'href',
-      'mailto:privacy@smartmarketing.ps',
+      'mailto:privacy@axiomsoft26.com',
     )
   })
 

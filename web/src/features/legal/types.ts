@@ -22,6 +22,6 @@ export const legalPaths: Record<LegalDocId, string> = {
 }
 
 export const legalContact = {
-  email: 'privacy@smartmarketing.ps',
+  email: 'privacy@axiomsoft26.com',
   updated: '2026-12-03',
 }
